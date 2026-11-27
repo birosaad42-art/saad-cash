@@ -1,0 +1,1182 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta id="themeMeta" name="theme-color" content="#0f62fe">
+<title>السعد كاش | نظام إدارة المحافظ والسحب والإيداع</title>
+<style>
+/* =========================================================
+   1. المتغيرات والألوان الأساسية والثيمات (CSS Variables)
+   ========================================================= */
+:root{
+  --p:#0f62fe;--p-soft:#e8f0ff;--bg:#f3f6fb;--card:#ffffff;
+  --ink:#182032;--muted:#687387;--line:#e2e8f2;
+  --green:#109e66;--green-soft:#e6f7ef;
+  --red:#dc3545;--red-soft:#fdecef;
+  --orange:#d9820b;--orange-soft:#fff4e2;
+  --shadow:0 8px 24px rgba(15,35,70,.06);
+  --radius:14px;
+}
+body.theme-emerald{--p:#0c8a5b;--p-soft:#e4f6ee}
+body.theme-royal{--p:#6344e6;--p-soft:#efeaff}
+body.theme-gold{--p:#b87503;--p-soft:#fdf3de}
+body.dark{
+  --bg:#0d111a;--card:#151b28;--ink:#edf2fc;--muted:#96a2ba;--line:#242d40;
+  --p-soft:#1b2845;--green-soft:#123226;--red-soft:#381a21;--orange-soft:#362812;
+  --shadow:0 8px 28px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);transition:background .2s,color .2s}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;background:var(--p);color:#fff;font-weight:700;transition:.15s}
+button:hover{filter:brightness(1.06)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.secondary{background:var(--p-soft);color:var(--p)}
+button.danger{background:var(--red-soft);color:var(--red)}
+button.success{background:var(--green-soft);color:var(--green)}
+button.warn{background:var(--orange-soft);color:var(--orange)}
+button.small{padding:6px 10px;font-size:12px;border-radius:8px}
+button.touch-tile{padding:14px 10px;border-radius:13px;background:var(--card);color:var(--ink);border:2px solid var(--line);display:grid;gap:5px;text-align:center;place-items:center}
+button.touch-tile.active{border-color:var(--p);background:var(--p-soft);color:var(--p)}
+.hidden{display:none!important}
+
+/* =========================================================
+   2. التخطيط العام والشريط الجانبي (Layout & Sidebar)
+   ========================================================= */
+.layout{display:flex;min-height:100vh}
+.side{width:248px;background:var(--card);border-left:1px solid var(--line);padding:14px 10px;position:fixed;right:0;top:0;bottom:0;overflow:auto;z-index:20;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--p),#109e66);color:#fff;display:grid;place-items:center;font-size:21px;flex-shrink:0}
+.brand b{font-size:16px;display:block}.brand small{color:var(--muted);font-size:11px}
+.nav{display:grid;gap:4px;flex:1}
+.nav button{background:transparent;color:var(--muted);text-align:right;font-weight:600;display:flex;align-items:center;gap:9px;padding:10px 11px;width:100%;border-radius:10px}
+.nav button.active,.nav button:hover{background:var(--p-soft);color:var(--p);font-weight:700}
+.nav .ico{width:22px;text-align:center;font-size:16px}
+.nav .badge{margin-right:auto;background:var(--red);color:#fff;font-size:10px;padding:2px 7px;border-radius:20px}
+.main{margin-right:248px;width:calc(100% - 248px);padding:18px;max-width:1650px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.top h1{font-size:21px;margin:0 0 3px}.top p{margin:0;color:var(--muted);font-size:12px}
+.top-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);padding:7px 11px;border-radius:10px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+
+/* =========================================================
+   3. البطاقات والنماذج والجداول (Cards, Forms, Tables)
+   ========================================================= */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:13px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}
+.stat .sicon{float:left;width:36px;height:36px;border-radius:10px;background:var(--p-soft);display:grid;place-items:center;font-size:18px}
+.stat .label{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:20px;margin:7px 0 3px}.stat small{color:var(--muted);font-size:11px}
+.panel{margin-bottom:13px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:12px;flex-wrap:wrap}
+.panel-head h2{font-size:16px;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.field{display:grid;gap:4px}.field label{font-size:12px;color:var(--muted);font-weight:700}
+.field input,.field select,.field textarea,.search{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);outline:none;font-size:14px}
+.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(15,98,254,.15)}
+.field textarea{min-height:60px;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.tablewrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:580px}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
+th{color:var(--muted);font-weight:700;background:var(--bg)}
+td .btns{display:flex;gap:5px;flex-wrap:wrap}
+.pill{padding:3px 9px;border-radius:30px;font-size:11px;background:var(--p-soft);color:var(--p);display:inline-block;font-weight:700}
+.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.red{background:var(--red-soft);color:var(--red)}
+.pill.orange{background:var(--orange-soft);color:var(--orange)}
+.empty{text-align:center;color:var(--muted);padding:20px}
+.notice{padding:10px 12px;border-radius:10px;background:var(--orange-soft);color:var(--orange);font-size:13px;margin-bottom:11px}
+.notice.err{background:var(--red-soft);color:var(--red)}
+.notice.ok{background:var(--green-soft);color:var(--green)}
+.prog{height:7px;background:var(--line);border-radius:20px;overflow:hidden;margin-top:6px}
+.prog>i{display:block;height:100%;background:var(--p);border-radius:20px}
+.prog.warn>i{background:var(--orange)}.prog.danger>i{background:var(--red)}
+.ops-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin-bottom:13px}
+.chart-box{position:relative;width:100%;height:230px}
+canvas{width:100%;height:100%;display:block}
+
+/* =========================================================
+   4. شاشة الدخول والنوافذ المنبثقة (Login, Modal, Toast)
+   ========================================================= */
+.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,var(--p-soft),var(--bg));padding:14px}
+.loginbox{background:var(--card);padding:24px;border-radius:20px;width:min(430px,96vw);box-shadow:0 18px 60px rgba(0,0,0,.12);border:1px solid var(--line)}
+.login-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.loginbox h1{margin:6px 0 4px;font-size:22px}.loginbox p{color:var(--muted);font-size:13px;margin:0 0 12px}
+.loginbox .field{margin:10px 0}.loginbox .fullbtn{width:100%;margin-top:8px;padding:12px}
+.toast{position:fixed;bottom:18px;left:18px;background:#182032;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:80;max-width:92vw;font-size:13px}
+.modal-back{position:fixed;inset:0;background:rgba(10,14,24,.65);z-index:60;display:grid;place-items:center;padding:12px}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(580px,96vw);max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 12px;font-size:16px}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:8px;margin-top:8px}
+
+/* =========================================================
+   5. استجابة الشاشات والطباعة (Responsive & Print)
+   ========================================================= */
+@media(max-width:1150px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid,.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+  .layout{display:block}
+  .side{position:sticky;top:0;right:auto;bottom:auto;width:100%;height:auto;border-left:0;border-bottom:1px solid var(--line);padding:8px 10px}
+  .brand{padding:2px 4px 8px;margin-bottom:6px}.logo{width:32px;height:32px;font-size:17px}.brand small,.footer{display:none}
+  .nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px;-webkit-overflow-scrolling:touch}
+  .nav button{width:auto;flex-shrink:0;padding:7px 11px;gap:5px;font-size:13px;white-space:nowrap;background:var(--bg)}
+  .nav button.active,.nav button.active:hover{background:var(--p);color:#fff}
+  .main{margin-right:0;width:100%;padding:12px}.grid2{grid-template-columns:1fr}.formgrid,.grid3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){.formgrid,.grid3{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.stat strong{font-size:16px}}
+@media print{.side,.top-actions,.actions,form,.btns,.no-print,.notice{display:none!important}.main{margin:0!important;width:100%!important;padding:0!important}.panel,.stat{box-shadow:none;border:1px solid #ccc;break-inside:avoid}body,body.dark,.panel,.stat{background:#fff!important;color:#000!important}}
+</style>
+</head>
+<body>
+
+<!-- ==================== شاشة تسجيل الدخول ==================== -->
+<div id="loginScreen" class="login">
+  <div class="loginbox">
+    <div class="login-top">
+      <div class="logo">💸</div>
+      <div style="display:flex;gap:6px">
+        <button id="loginThemeBtn" type="button" class="secondary small">🌙 ليلي</button>
+      </div>
+    </div>
+    <h1 id="loginCompanyName">السعد كاش</h1>
+    <p id="loginTagline">نظام إدارة المحافظ الإلكترونية والسحب والإيداع</p>
+
+    <!-- ربط السحابة (اختياري أو تلقائي مع Firebase) -->
+    <div id="cloudBox" class="hidden">
+      <div class="notice" style="font-size:12px">☁️ <b>ربط السحابة (للمزامنة بين الفروع والموبايل):</b> أدخل حساب Firebase أو اختر العمل محلياً الآن.</div>
+      <div id="cloudErr" class="notice err hidden"></div>
+      <form id="cloudForm" onsubmit="return false;">
+        <div class="field"><label>بريد Firebase</label><input id="cloudEmail" type="email" placeholder="birosaad42@gmail.com" required></div>
+        <div class="field"><label>كلمة مرور Firebase</label><input id="cloudPass" type="password" required></div>
+        <button id="cloudBtn" type="submit" class="fullbtn">ربط السحابة والمزامنة</button>
+      </form>
+      <button id="useLocalBtn" type="button" class="secondary fullbtn">💻 المتابعة بالعمل المحلي (بدون سحابة الآن)</button>
+    </div>
+
+    <!-- دخول المستخدمين -->
+    <div id="userLoginBox">
+      <div id="loginErr" class="notice err hidden"></div>
+      <form id="loginForm" onsubmit="return false;">
+        <div class="field"><label>اسم المستخدم</label><input id="loginUser" type="text" autocomplete="username" autocapitalize="none" placeholder="admin" required></div>
+        <div class="field"><label>كلمة المرور</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="1234" required></div>
+        <button id="loginBtn" type="submit" class="fullbtn">دخول النظام</button>
+      </form>
+      <p id="firstHint" style="font-size:11px;margin-top:9px;text-align:center"></p>
+      <div style="display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <span id="cloudBadge" class="pill">💻 حفظ محلي جاهز</span>
+        <button id="openCloudGateBtn" type="button" class="secondary small">☁️ تفعيل/إدارة السحابة</button>
+      </div>
+    </div>
+    <p id="sysBootMsg" style="font-size:11px;text-align:center;margin:10px 0 0;color:var(--green)">الإصدار 1.1 — ✅ جاهز للعمل</p>
+  </div>
+</div>
+
+<!-- ==================== واجهة النظام الرئيسية ==================== -->
+<div id="app" class="layout hidden">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">💸</div>
+      <div><b id="brandTitle">السعد كاش</b><small id="brandBranch">الإدارة العامة</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="footer" id="syncFooter">Saad Cash v1.1 • حفظ محلي + سحابي</div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div>
+        <h1 id="pageTitle">لوحة التحكم</h1>
+        <p id="todayText"></p>
+      </div>
+      <div class="top-actions">
+        <select id="activeBranchSelect" class="search hidden" style="width:auto;padding:6px 10px;font-size:12px"></select>
+        <button id="themeBtn" class="secondary small" type="button">🌙 ليلي</button>
+        <button id="soundBtn" class="secondary small" type="button">🔔 صوت</button>
+        <button id="shortcutsBtn" class="secondary small" type="button">⌨️ اختصارات</button>
+        <button id="lockBtn" class="warn small" type="button">🔒 قفل</button>
+        <span class="chip">👤 <b id="uName">—</b> (<span id="uRole">—</span>)</span>
+        <button id="logoutBtn" class="danger small" type="button">خروج</button>
+      </div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div id="modalWrap" class="modal-back hidden"><div class="modal" id="modalBox"></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* =========================================================
+   6. النواة وإدارة الحالة والتشفير (Core State & Security)
+   ========================================================= */
+const SC = {
+  KEY: "saad_cash_pro_v1",
+  THEME_KEY: "saad_cash_theme",
+  COLOR_KEY: "saad_cash_color",
+  user: null,
+  tab: "dashboard",
+  branchFilter: "ALL",
+  opType: "سحب محفظة",
+  repPeriod: "today",
+  repFrom: "",
+  repTo: "",
+  repBranch: "ALL",
+  repEmp: "ALL",
+  searchQ: "",
+  searchType: "",
+  searchDate: "",
+  lastActivity: Date.now(),
+  audio: null,
+  pendingRemoteRender: false
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = (s) => String(s == null ? "" : s).replace(/[٠-٩]/g, (x) => String("٠١٢٣٤٥٦٧٨٩".indexOf(x)));
+const money = (n) => (Number(n) || 0).toLocaleString("ar-EG", { maximumFractionDigits: 2 }) + " ج.م";
+const dayKey = (ts = Date.now()) => { const d = new Date(ts); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const monthKey = (ts = Date.now()) => dayKey(ts).slice(0, 7);
+const tmStr = (ts) => new Date(ts).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// دالة تجزئة (Hash) سريعة وآمنة لكلمات المرور تعمل محلياً وأونلاين
+function hashPass(str) {
+  const s = "SC#2026$" + String(str || "");
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return "h_" + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+// تهيئة حقول الرواتب والسلف والحوافز والإضافي للموظف
+function normalizeUser(u) {
+  return Object.assign({
+    id: uid(), name: "", username: "", passHash: hashPass("1234"), isDefaultPass: false,
+    role: "الموظف", branchId: "br_main", active: true, rating: 5,
+    payType: "شهري", salary: 0, overtimeRate: 50,
+    attendance: 0, attendanceDates: [], absence: 0, absenceDates: [],
+    advance: 0, bonus: 0, overtimeHours: 0, overtimePay: 0, logs: []
+  }, u || {});
+}
+
+// حساب صافي المرتب المستحق تلقائياً (الأساسي حسب نوع القبض - الغياب - السلف + الحوافز + الإضافي)
+function calcEmpPayroll(u) {
+  const sal = Number(u.salary || 0);
+  const att = Number(u.attendance || 0);
+  const abs = Number(u.absence || 0);
+  const adv = Number(u.advance || 0);
+  const bon = Number(u.bonus || 0);
+  const ot = Number(u.overtimePay || 0);
+  let baseEarned = sal;
+  if (u.payType === "يومي") baseEarned = Math.max(0, att * sal);
+  else if (u.payType === "نصف شهري") baseEarned = Math.max(0, sal - abs * (sal / 15));
+  else baseEarned = Math.max(0, sal - abs * (sal / 30));
+  const net = baseEarned + bon + ot - adv;
+  return { baseEarned, adv, bon, ot, net };
+}
+
+// الهيكل الافتراضي للبيانات
+function defaultState() {
+  const td = dayKey(), mk = monthKey();
+  return {
+    settings: {
+      company: "السعد كاش",
+      tagline: "نظام إدارة المحافظ الإلكترونية والسحب والإيداع",
+      phone: "01000000000",
+      receiptFooter: "شكراً لتعاملكم مع السعد كاش ❤️",
+      receiptSize: "80mm",
+      autoPrint: false,
+      autoLockMin: 15,
+      soundOn: true,
+      lowWalletAlert: 1000,
+      limitWarnPct: 85,
+      largeOpAlert: 10000,
+      dupWarnMin: 3,
+      commissions: {
+        "سحب محفظة": 10,
+        "إيداع محفظة": 5,
+        "تحويل بين المحافظ": 5,
+        "سحب فيزا": 15,
+        "إيداع فيزا": 10,
+        "دفع فواتير": 5,
+        "شحن رصيد": 3,
+        "شحن باقات": 5
+      },
+      customServices: []
+    },
+    branches: [
+      { id: "br_main", name: "الفرع الرئيسي", phone: "", address: "", safeOpening: 25000, safeCash: 25000, custody: 0, lastCountDate: "", lastCountActual: null, lastCountDiff: 0, countApprovedBy: "" }
+    ],
+    users: [
+      normalizeUser({ id: "u_admin", name: "صاحب النظام (الإدارة)", username: "admin", passHash: hashPass("1234"), isDefaultPass: true, role: "الإدارة", branchId: "br_main", active: true, payType: "شهري", salary: 0, rating: 5 })
+    ],
+    wallets: [
+      { id: "w_1", branchId: "br_main", name: "فودافون كاش 1", provider: "Vodafone Cash", number: "01000000001", balance: 15000, dailyLimit: 60000, monthlyLimit: 200000, dailyUsed: 0, monthlyUsed: 0, dailyDate: td, monthlyKey: mk },
+      { id: "w_2", branchId: "br_main", name: "أورنج كاش 1", provider: "Orange Cash", number: "01200000001", balance: 10000, dailyLimit: 60000, monthlyLimit: 200000, dailyUsed: 0, monthlyUsed: 0, dailyDate: td, monthlyKey: mk }
+    ],
+    cards: [
+      { id: "c_1", branchId: "br_main", bank: "البنك الأهلي المصري", label: "حساب/فيزا 1", last4: "4521", balance: 30000, dailyLimit: 100000, monthlyLimit: 500000, dailyUsed: 0, monthlyUsed: 0, dailyDate: td, monthlyKey: mk }
+    ],
+    counters: { opSeq: 0 },
+    ops: [],
+    safeLogs: [],
+    customers: [],
+    auditLog: []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SC.KEY);
+    if (!raw) return defaultState();
+    const p = JSON.parse(raw), d = defaultState();
+    return {
+      settings: Object.assign({}, d.settings, p.settings || {}, { commissions: Object.assign({}, d.settings.commissions, (p.settings && p.settings.commissions) || {}), customServices: Array.isArray(p.settings && p.settings.customServices) ? p.settings.customServices : [] }),
+      branches: Array.isArray(p.branches) && p.branches.length ? p.branches : d.branches,
+      users: Array.isArray(p.users) && p.users.length ? p.users.map(normalizeUser) : d.users,
+      wallets: Array.isArray(p.wallets) ? p.wallets : [],
+      cards: Array.isArray(p.cards) ? p.cards : [],
+      counters: { opSeq: Number(p.counters && p.counters.opSeq ? p.counters.opSeq : 0) },
+      ops: Array.isArray(p.ops) ? p.ops : [],
+      safeLogs: Array.isArray(p.safeLogs) ? p.safeLogs : [],
+      customers: Array.isArray(p.customers) ? p.customers : [],
+      auditLog: Array.isArray(p.auditLog) ? p.auditLog : []
+    };
+  } catch (e) { return defaultState(); }
+}
+
+let st = loadState();
+
+function save() {
+  try { localStorage.setItem(SC.KEY, JSON.stringify(st)); } catch (e) { toast("⚠️ مساحة التخزين المحلي ممتلئة"); }
+  if (window.scSaveCloud) window.scSaveCloud(st);
+}
+
+function logAudit(action, details, level = "info") {
+  st.auditLog.unshift({
+    id: uid(), ts: Date.now(), day: dayKey(),
+    user: SC.user ? SC.user.name + " (" + SC.user.username + ")" : "النظام",
+    role: SC.user ? SC.user.role : "—",
+    branchId: SC.user ? SC.user.branchId : "",
+    action, details, level
+  });
+  if (st.auditLog.length > 1500) st.auditLog.length = 1500;
+}
+
+/* =========================================================
+   7. الصوت والتنبيهات والثيم (Audio, Alerts, Theme)
+   ========================================================= */
+function toast(msg) {
+  const el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
+  clearTimeout(SC.tt); SC.tt = setTimeout(() => el.classList.add("hidden"), 3200);
+}
+
+function beep(freq = 860) {
+  if (!st.settings.soundOn) return;
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    if (!SC.audio) SC.audio = new C();
+    if (SC.audio.state === "suspended") SC.audio.resume();
+    const o = SC.audio.createOscillator(), g = SC.audio.createGain();
+    o.type = "sine"; o.frequency.value = freq; g.gain.value = 0.12;
+    o.connect(g); g.connect(SC.audio.destination); o.start(); o.stop(SC.audio.currentTime + 0.25);
+  } catch (e) {}
+}
+
+function applyTheme(mode, colorClass) {
+  const dk = mode === "dark";
+  document.body.classList.toggle("dark", dk);
+  ["theme-emerald","theme-royal","theme-gold"].forEach((c) => document.body.classList.remove(c));
+  if (colorClass && colorClass !== "default") document.body.classList.add(colorClass);
+  const txt = dk ? "☀️ نهاري" : "🌙 ليلي";
+  if ($("themeBtn")) $("themeBtn").textContent = txt;
+  if ($("loginThemeBtn")) $("loginThemeBtn").textContent = txt;
+  if ($("themeMeta")) $("themeMeta").setAttribute("content", dk ? "#0d111a" : "#0f62fe");
+  try { localStorage.setItem(SC.THEME_KEY, dk ? "dark" : "light"); if (colorClass) localStorage.setItem(SC.COLOR_KEY, colorClass); } catch (e) {}
+}
+applyTheme(localStorage.getItem(SC.THEME_KEY) || "light", localStorage.getItem(SC.COLOR_KEY) || "default");
+
+/* =========================================================
+   8. الصلاحيات وإدارة الفروع والحدود (RBAC & Limits)
+   ========================================================= */
+const NAV = [
+  ["dashboard", "📊", "الرئيسية", ["الإدارة", "مدير الفرع", "الكاشير", "الموظف"]],
+  ["ops", "⚡", "شاشة العمليات", ["الإدارة", "مدير الفرع", "الكاشير", "الموظف"]],
+  ["wallets", "📱", "المحافظ الإلكترونية", ["الإدارة", "مدير الفرع", "الكاشير"]],
+  ["cards", "💳", "البطاقات البنكية", ["الإدارة", "مدير الفرع", "الكاشير"]],
+  ["safe", "🏦", "الخزنة والجرد", ["الإدارة", "مدير الفرع", "الكاشير"]],
+  ["customers", "🤝", "العملاء", ["الإدارة", "مدير الفرع", "الكاشير", "الموظف"]],
+  ["search", "🔍", "البحث السريع", ["الإدارة", "مدير الفرع", "الكاشير", "الموظف"]],
+  ["reports", "📈", "التقارير", ["الإدارة", "مدير الفرع"]],
+  ["staff", "👥", "الموظفون والرواتب", ["الإدارة", "مدير الفرع"]],
+  ["branches", "🏢", "الفروع", ["الإدارة"]],
+  ["audit", "🛡️", "سجل الأمان", ["الإدارة", "مدير الفرع"]],
+  ["settings", "⚙️", "الإعدادات", ["الإدارة"]]
+];
+
+const hasRole = (...roles) => SC.user && roles.includes(SC.user.role);
+const activeBranchId = () => hasRole("الإدارة") ? SC.branchFilter : (SC.user ? SC.user.branchId : "br_main");
+const matchBranch = (bid) => { const f = activeBranchId(); return f === "ALL" || bid === f; };
+const branchName = (bid) => (st.branches.find((b) => b.id === bid) || {}).name || "—";
+
+function getUsage(item) {
+  const td = dayKey(), mk = monthKey();
+  return { daily: item.dailyDate === td ? Number(item.dailyUsed || 0) : 0, monthly: item.monthlyKey === mk ? Number(item.monthlyUsed || 0) : 0 };
+}
+function addUsage(item, amt) {
+  const td = dayKey(), mk = monthKey();
+  if (item.dailyDate !== td) { item.dailyDate = td; item.dailyUsed = 0; }
+  if (item.monthlyKey !== mk) { item.monthlyKey = mk; item.monthlyUsed = 0; }
+  item.dailyUsed = Number(item.dailyUsed || 0) + Number(amt || 0);
+  item.monthlyUsed = Number(item.monthlyUsed || 0) + Number(amt || 0);
+}
+function getAllOpTypes() {
+  const base = ["سحب محفظة","إيداع محفظة","تحويل بين المحافظ","سحب فيزا","إيداع فيزا","دفع فواتير","شحن رصيد","شحن باقات"];
+  return [...base, ...(st.settings.customServices || []).map((s) => s.name).filter(Boolean)];
+}
+function getSmartAlerts() {
+  const alerts = [], warnPct = Number(st.settings.limitWarnPct || 85), lowBal = Number(st.settings.lowWalletAlert || 1000);
+  st.wallets.filter((w) => matchBranch(w.branchId)).forEach((w) => {
+    const u = getUsage(w);
+    if (Number(w.balance) <= lowBal) alerts.push({ type: "danger", text: `انخفاض رصيد محفظة "${w.name}" (${money(w.balance)})` });
+    const dp = w.dailyLimit > 0 ? (u.daily / w.dailyLimit) * 100 : 0, mp = w.monthlyLimit > 0 ? (u.monthly / w.monthlyLimit) * 100 : 0;
+    if (dp >= warnPct) alerts.push({ type: dp >= 98 ? "danger" : "warn", text: `محفظة "${w.name}" وصلت إلى ${dp.toFixed(0)}% من الحد اليومي` });
+    if (mp >= warnPct) alerts.push({ type: mp >= 98 ? "danger" : "warn", text: `محفظة "${w.name}" وصلت إلى ${mp.toFixed(0)}% من الحد الشهري` });
+  });
+  st.cards.filter((c) => matchBranch(c.branchId)).forEach((c) => {
+    const u = getUsage(c), dp = c.dailyLimit > 0 ? (u.daily / c.dailyLimit) * 100 : 0;
+    if (dp >= warnPct) alerts.push({ type: "warn", text: `بطاقة "${c.bank} (${c.last4})" اقتربت من الحد اليومي (${dp.toFixed(0)}%)` });
+  });
+  st.branches.filter((b) => matchBranch(b.id)).forEach((b) => {
+    if (b.lastCountDiff && Number(b.lastCountDiff) !== 0 && !b.countApprovedBy) alerts.push({ type: "danger", text: `فرق في جرد خزنة "${b.name}": ${money(b.lastCountDiff)} بانتظار الاعتماد` });
+  });
+  const recentFailed = st.auditLog.filter((a) => a.day === dayKey() && a.level === "danger");
+  if (recentFailed.length) alerts.push({ type: "danger", text: `يوجد ${recentFailed.length} تنبيه أمني/محاولة خاطئة اليوم` });
+  return alerts;
+}
+
+/* =========================================================
+   9. تسجيل الدخول والقفل التلقائي (Auth & Auto-Lock)
+   ========================================================= */
+function refreshLoginUI() {
+  $("loginCompanyName").textContent = st.settings.company || "السعد كاش";
+  $("loginTagline").textContent = st.settings.tagline || "";
+  $("loginErr").classList.add("hidden");
+  const def = st.users.find((u) => u.username === "admin" && u.isDefaultPass);
+  if (def) { $("loginUser").value = "admin"; $("loginPass").value = "1234"; $("firstHint").textContent = "دخول أول مرة: admin / 1234 — غيّر كلمة السر فوراً من الإعدادات/تعديل الموظف."; }
+  else { $("loginUser").value = ""; $("loginPass").value = ""; $("firstHint").textContent = ""; }
+}
+function doLogin() {
+  const err = $("loginErr"); err.classList.add("hidden");
+  const u = norm($("loginUser").value.trim()).toLowerCase(), rp = $("loginPass").value, np = norm(rp);
+  const found = st.users.find((x) => x.username.toLowerCase() === u && (x.passHash === hashPass(rp) || x.passHash === hashPass(np)));
+  if (!found) { logAudit("محاولة دخول خاطئة", `اسم المستخدم: ${u}`, "danger"); save(); beep(320); err.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة."; err.classList.remove("hidden"); return; }
+  if (found.active === false) { err.textContent = "هذا الحساب موقوف من الإدارة."; err.classList.remove("hidden"); return; }
+  SC.user = found; SC.branchFilter = found.role === "الإدارة" ? "ALL" : found.branchId; SC.lastActivity = Date.now();
+  logAudit("تسجيل دخول", `تم الدخول بصلاحية ${found.role}`, "info"); save();
+  $("loginScreen").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("uName").textContent = found.name; $("uRole").textContent = found.role;
+  $("brandTitle").textContent = st.settings.company || "السعد كاش";
+  $("brandBranch").textContent = found.role === "الإدارة" ? "لوحة الإدارة الموحدة" : branchName(found.branchId);
+  $("soundBtn").textContent = st.settings.soundOn ? "🔔 صوت" : "🔕 صامت";
+  const bSel = $("activeBranchSelect");
+  if (found.role === "الإدارة") {
+    bSel.classList.remove("hidden");
+    bSel.innerHTML = `<option value="ALL">كل الفروع</option>` + st.branches.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("");
+    bSel.value = SC.branchFilter;
+  } else { bSel.classList.add("hidden"); }
+  const allowed = NAV.filter((n) => n[3].includes(found.role));
+  SC.tab = allowed[0] ? allowed[0][0] : "dashboard"; render();
+}
+function lockSession(reason = "قفل يدوي") {
+  if (!SC.user) return;
+  logAudit("قفل / خروج", reason, "info"); save();
+  SC.user = null; $("app").classList.add("hidden"); $("loginScreen").classList.remove("hidden");
+  refreshLoginUI(); toast("🔒 تم قفل النظام: " + reason);
+}
+
+/* =========================================================
+   10. مكونات واجهة المستخدم (UI Helpers)
+   ========================================================= */
+const statCard = (l, v, i, sub = "") => `<div class="stat"><span class="sicon">${i}</span><div class="label">${l}</div><strong>${v}</strong><small>${sub}</small></div>`;
+const panelBox = (t, body, extra = "") => `<section class="panel"><div class="panel-head"><h2>${t}</h2>${extra}</div>${body}</section>`;
+const makeTable = (heads, rows) => `<div class="tablewrap"><table><thead><tr>${heads.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows || `<tr><td colspan="${heads.length}" class="empty">لا توجد بيانات</td></tr>`}</tbody></table></div>`;
+const modal = (html) => { $("modalBox").innerHTML = html; $("modalWrap").classList.remove("hidden"); };
+const closeM = () => { $("modalWrap").classList.add("hidden"); $("modalBox").innerHTML = ""; if (SC.pendingRemoteRender && SC.user) { SC.pendingRemoteRender = false; render(); } };
+
+function buildNav() {
+  const alertsCount = getSmartAlerts().length;
+  const allowed = NAV.filter((n) => hasRole(...n[3]));
+  $("nav").innerHTML = allowed.map((n) => {
+    const b = n[0] === "dashboard" && alertsCount > 0 ? `<span class="badge">${alertsCount}</span>` : "";
+    return `<button type="button" class="${SC.tab === n[0] ? "active" : ""}" data-nav="${n[0]}"><span class="ico">${n[1]}</span><span>${n[2]}</span>${b}</button>`;
+  }).join("");
+  const cur = allowed.find((n) => n[0] === SC.tab);
+  $("pageTitle").textContent = cur ? cur[2] : "السعد كاش";
+}
+
+/* =========================================================
+   11. شاشات النظام (Views)
+   ========================================================= */
+function viewDashboard() {
+  const td = dayKey();
+  const branches = st.branches.filter((b) => matchBranch(b.id));
+  const wallets = st.wallets.filter((w) => matchBranch(w.branchId));
+  const cards = st.cards.filter((c) => matchBranch(c.branchId));
+  const todayOps = st.ops.filter((o) => o.day === td && o.status !== "ملغاة" && matchBranch(o.branchId));
+  const safeSum = branches.reduce((a, b) => a + Number(b.safeCash || 0), 0);
+  const walSum = wallets.reduce((a, w) => a + Number(w.balance || 0), 0);
+  const cardSum = cards.reduce((a, c) => a + Number(c.balance || 0), 0);
+  const wdToday = todayOps.filter((o) => o.type.includes("سحب")).reduce((a, o) => a + Number(o.amount || 0), 0);
+  const depToday = todayOps.filter((o) => o.type.includes("إيداع")).reduce((a, o) => a + Number(o.amount || 0), 0);
+  const trToday = todayOps.filter((o) => !o.type.includes("سحب") && !o.type.includes("إيداع")).reduce((a, o) => a + Number(o.amount || 0), 0);
+  const profToday = todayOps.reduce((a, o) => a + Number(o.profit || 0), 0);
+
+  const empMap = {}, walMap = {};
+  todayOps.forEach((o) => { empMap[o.empName] = (empMap[o.empName] || 0) + 1; if (o.walletName) walMap[o.walletName] = (walMap[o.walletName] || 0) + 1; });
+  const topEmp = Object.entries(empMap).sort((a, b) => b[1] - a[1])[0];
+  const topWal = Object.entries(walMap).sort((a, b) => b[1] - a[1])[0];
+  const alerts = getSmartAlerts();
+  const alertsHtml = alerts.length ? alerts.map((a) => `<div class="notice ${a.type === "danger" ? "err" : ""}">🔔 ${esc(a.text)}</div>`).join("") : `<div class="notice ok">✅ جميع الأرصدة والحدود في الوضع الآمن ولا توجد تنبيهات.</div>`;
+  const wCards = wallets.map((w) => {
+    const u = getUsage(w), dp = w.dailyLimit > 0 ? Math.min(100, (u.daily / w.dailyLimit) * 100) : 0, cls = dp >= 90 ? "danger" : dp >= 70 ? "warn" : "";
+    return `<div class="stat" style="padding:12px"><div class="label">${esc(w.provider)} • ${esc(w.name)}</div><strong>${money(w.balance)}</strong><small>يومي: ${money(u.daily)} / ${money(w.dailyLimit)}</small><div class="prog ${cls}"><i style="width:${dp}%"></i></div></div>`;
+  }).join("");
+  const cCards = cards.map((c) => `<div class="stat" style="padding:12px"><div class="label">${esc(c.bank)} (****${esc(c.last4)})</div><strong>${money(c.balance)}</strong><small>${esc(c.label)}</small></div>`).join("");
+
+  return alertsHtml +
+    `<div class="cards">${statCard("رصيد الخزنة", money(safeSum), "🏦", branches.length + " فرع")}${statCard("إجمالي المحافظ", money(walSum), "📱", wallets.length + " محفظة")}${statCard("إجمالي البنوك/الفيزا", money(cardSum), "💳", cards.length + " بطاقة")}${statCard("أرباح اليوم", money(profToday), "💰", todayOps.length + " عملية")}</div>
+    <div class="cards">${statCard("إجمالي السحب اليوم", money(wdToday), "⬇️")}${statCard("إجمالي الإيداع اليوم", money(depToday), "⬆️")}${statCard("تحويلات وخدمات أخرى", money(trToday), "🔄")}${statCard("الأكثر نشاطاً اليوم", topEmp ? esc(topEmp[0]) : "—", "🏆", (topEmp ? topEmp[1] + " عملية | " : "") + "محفظة: " + (topWal ? esc(topWal[0]) : "—"))}</div>
+    <div class="grid2">${panelBox("📈 رسم بياني: العمليات والأرباح (آخر 7 أيام)", `<div class="chart-box"><canvas id="chart7Days"></canvas></div>`)}${panelBox("🥧 توزيع العمليات اليوم حسب النوع", `<div class="chart-box"><canvas id="chartTypes"></canvas></div>`)}</div>
+    ${panelBox("📱 أرصدة المحافظ وحدودها اليومية", wCards ? `<div class="grid3">${wCards}</div>` : `<div class="empty">أضف محافظ من تبويب المحافظ</div>`)}
+    ${panelBox("💳 أرصدة البطاقات البنكية", cCards ? `<div class="grid3">${cCards}</div>` : `<div class="empty">أضف بطاقات من تبويب البطاقات</div>`)}`;
+}
+
+function drawDashboardCharts() {
+  const c1 = $("chart7Days"), c2 = $("chartTypes"); if (!c1 || !c2) return;
+  const dark = document.body.classList.contains("dark"), txtCol = dark ? "#b8c2da" : "#556077", gridCol = dark ? "#242d40" : "#e6ebf3";
+  const ctx1 = c1.getContext("2d"); c1.width = c1.parentElement.clientWidth; c1.height = 220;
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const dt = new Date(); dt.setDate(dt.getDate() - i); const dk = dayKey(dt.getTime());
+    const ops = st.ops.filter((o) => o.day === dk && o.status !== "ملغاة" && matchBranch(o.branchId));
+    days.push({ lbl: dk.slice(5), vol: ops.reduce((a, o) => a + Number(o.amount || 0), 0), prof: ops.reduce((a, o) => a + Number(o.profit || 0), 0) });
+  }
+  const maxV = Math.max(100, ...days.map((d) => d.vol)), pad = 28, bw = Math.max(14, (c1.width - pad * 2) / 14);
+  ctx1.clearRect(0, 0, c1.width, c1.height); ctx1.font = "11px Tahoma"; ctx1.textAlign = "center";
+  days.forEach((d, idx) => {
+    const x = pad + idx * ((c1.width - pad * 2) / 7) + 12, h = ((d.vol / maxV) * (c1.height - 55));
+    ctx1.fillStyle = "#0f62fe"; ctx1.fillRect(x, c1.height - 28 - h, bw, h);
+    const hp = Math.min(h, (d.prof / maxV) * (c1.height - 55) * 8);
+    ctx1.fillStyle = "#109e66"; ctx1.fillRect(x + bw + 2, c1.height - 28 - hp, Math.max(8, bw * .6), hp);
+    ctx1.fillStyle = txtCol; ctx1.fillText(d.lbl, x + bw * .7, c1.height - 10);
+  });
+  ctx1.fillStyle = "#0f62fe"; ctx1.fillRect(c1.width - 110, 6, 10, 10); ctx1.fillStyle = txtCol; ctx1.fillText("الحجم", c1.width - 80, 15);
+  ctx1.fillStyle = "#109e66"; ctx1.fillRect(c1.width - 175, 6, 10, 10); ctx1.fillStyle = txtCol; ctx1.fillText("الأرباح", c1.width - 142, 15);
+
+  const ctx2 = c2.getContext("2d"); c2.width = c2.parentElement.clientWidth; c2.height = 220; ctx2.clearRect(0, 0, c2.width, c2.height);
+  const td = dayKey(), map = {};
+  st.ops.filter((o) => o.day === td && o.status !== "ملغاة" && matchBranch(o.branchId)).forEach((o) => { map[o.type] = (map[o.type] || 0) + Number(o.amount || 0); });
+  const entries = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  if (!entries.length) { ctx2.fillStyle = txtCol; ctx2.font = "13px Tahoma"; ctx2.textAlign = "center"; ctx2.fillText("لا توجد عمليات مسجلة اليوم بعد", c2.width / 2, c2.height / 2); return; }
+  const colors = ["#0f62fe","#109e66","#6344e6","#d9820b","#dc3545","#0096c7"], mx = Math.max(1, ...entries.map((e) => e[1]));
+  ctx2.font = "12px Tahoma";
+  entries.forEach((e, i) => {
+    const y = 16 + i * 33, barW = Math.max(8, (e[1] / mx) * (c2.width - 170));
+    ctx2.fillStyle = gridCol; ctx2.fillRect(10, y + 8, c2.width - 165, 14);
+    ctx2.fillStyle = colors[i % colors.length]; ctx2.fillRect(10, y + 8, barW, 14);
+    ctx2.fillStyle = txtCol; ctx2.textAlign = "right"; ctx2.fillText(`${e[0]} (${money(e[1])})`, c2.width - 10, y + 18);
+  });
+}
+
+function viewOps() {
+  const types = getAllOpTypes();
+  const icons = {"سحب محفظة":"⬇️","إيداع محفظة":"⬆️","تحويل بين المحافظ":"🔄","سحب فيزا":"💳","إيداع فيزا":"🏦","دفع فواتير":"🧾","شحن رصيد":"📲","شحن باقات":"📶"};
+  const tiles = types.map((t) => `<button type="button" class="touch-tile ${SC.opType === t ? "active" : ""}" data-act="pick-optype" data-type="${esc(t)}"><span style="font-size:20px">${icons[t] || "⚡"}</span><span style="font-size:12px">${esc(t)}</span></button>`).join("");
+  const curBr = hasRole("الإدارة") ? (SC.branchFilter === "ALL" ? st.branches[0].id : SC.branchFilter) : SC.user.branchId;
+  const brOpts = st.branches.map((b) => [b.id, b.name]);
+  const wallets = st.wallets.filter((w) => w.branchId === curBr || hasRole("الإدارة"));
+  const cards = st.cards.filter((c) => c.branchId === curBr || hasRole("الإدارة"));
+  const walOpts = [["", "— بدون محفظة —"], ...wallets.map((w) => [w.id, `${w.name} (${money(w.balance)})`])];
+  const cardOpts = [["", "— بدون بطاقة —"], ...cards.map((c) => [c.id, `${c.bank} ****${c.last4} (${money(c.balance)})`])];
+  const defComm = Number(st.settings.commissions[SC.opType] ?? ((st.settings.customServices.find((s) => s.name === SC.opType) || {}).commission || 5));
+  const recentRows = st.ops.filter((o) => matchBranch(o.branchId)).slice(0, 30).map((o) => {
+    const stPill = o.status === "ملغاة" ? `<span class="pill red">ملغاة/معكوسة</span>` : `<span class="pill green">مكتملة</span>`;
+    const revBtn = (hasRole("الإدارة", "مدير الفرع") && o.status !== "ملغاة") ? `<button type="button" class="small danger" data-act="reverse-op" data-id="${esc(o.id)}">عكس العملية</button>` : "";
+    return `<tr><td><b>${esc(o.code)}</b></td><td>${esc(o.day)} ${esc(o.time)}</td><td><span class="pill">${esc(o.type)}</span></td><td>${esc(o.phone || "—")}<br><small style="color:var(--muted)">${esc(o.customerName || "")}</small></td><td><b>${money(o.amount)}</b></td><td>${money(o.commission)}</td><td style="color:var(--green)"><b>${money(o.profit)}</b></td><td>${esc(o.walletName || o.cardName || "الخزنة")}</td><td>${esc(o.empName)}</td><td>${stPill}</td><td><div class="btns"><button type="button" class="small secondary" data-act="print-op" data-id="${esc(o.id)}">🖨️ إيصال</button>${revBtn}</div></td></tr>`;
+  }).join("");
+  const needTarget = SC.opType === "تحويل بين المحافظ", isCardOp = SC.opType.includes("فيزا");
+  return panelBox("⚡ تنفيذ عملية جديدة (" + esc(SC.opType) + ")",
+    `<div class="ops-tiles">${tiles}</div>
+     <div class="notice" style="font-size:12px">💡 <b>سحب محفظة:</b> تستلم على المحفظة (+) وتصرف كاش من الخزنة (-) • <b>إيداع محفظة:</b> تستلم كاش في الخزنة (+) وتحوّل من المحفظة (-).</div>
+     <form id="opForm"><div class="formgrid">
+       <div class="field"><label>الفرع</label><select name="branchId" ${!hasRole("الإدارة") ? "disabled" : ""}>${brOpts.map((x) => `<option value="${esc(x[0])}" ${x[0] === curBr ? "selected" : ""}>${esc(x[1])}</option>`).join("")}</select></div>
+       ${!isCardOp ? `<div class="field"><label>المحفظة ${needTarget ? "(المُرسِل منها)" : ""}</label><select name="walletId">${walOpts.map((x) => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("")}</select></div>` : `<div class="field"><label>البطاقة البنكية</label><select name="cardId">${cardOpts.map((x) => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("")}</select></div>`}
+       ${needTarget ? `<div class="field"><label>إلى المحفظة (المستلِمة)</label><select name="targetWalletId">${walOpts.map((x) => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("")}</select></div>` : ""}
+       <div class="field"><label>رقم الهاتف</label><input name="phone" type="tel" placeholder="010xxxxxxxx"></div>
+       <div class="field"><label>اسم العميل (اختياري)</label><input name="customerName" type="text" placeholder="يتم الحفظ تلقائياً"></div>
+       <div class="field"><label>المبلغ (ج.م) *</label><input id="opAmount" name="amount" type="number" min="1" step="0.5" placeholder="1000" required></div>
+       <div class="field"><label>العمولة / الرسوم (ج.م)</label><input id="opComm" name="commission" type="number" min="0" step="0.5" value="${defComm}" required></div>
+       <div class="field"><label>صافي الربح (ج.م)</label><input id="opProfit" name="profit" type="number" step="0.5" value="${defComm}" required></div>
+       <div class="field"><label>ملاحظات</label><input name="notes" type="text" placeholder="رقم مرجعي أو ملاحظة"></div>
+     </div>
+     <div class="actions"><button type="submit">✅ تنفيذ وحفظ العملية</button><label style="font-size:12px;display:inline-flex;align-items:center;gap:5px"><input type="checkbox" name="printNow" ${st.settings.autoPrint ? "checked" : ""}> طباعة الإيصال بعد الحفظ</label></div></form>`) +
+    panelBox("📋 آخر العمليات (العمليات محمية ولا تُحذف نهائياً)", makeTable(["رقم العملية","التاريخ والوقت","النوع","العميل/الهاتف","المبلغ","العمولة","الربح","الحساب","الموظف","الحالة","إجراء"], recentRows));
+}
+
+function viewWallets() {
+  const wallets = st.wallets.filter((w) => matchBranch(w.branchId));
+  const rows = wallets.map((w) => {
+    const u = getUsage(w), dp = w.dailyLimit > 0 ? Math.min(100, (u.daily / w.dailyLimit) * 100) : 0, mp = w.monthlyLimit > 0 ? Math.min(100, (u.monthly / w.monthlyLimit) * 100) : 0;
+    return `<tr><td><b>${esc(w.name)}</b><br><small style="color:var(--muted)">${esc(w.provider)}</small></td><td>${esc(w.number || "—")}</td><td>${esc(branchName(w.branchId))}</td><td><b>${money(w.balance)}</b></td><td>${money(u.daily)} / ${money(w.dailyLimit)}<div class="prog ${dp >= 85 ? "danger" : ""}"><i style="width:${dp}%"></i></div></td><td>${money(u.monthly)} / ${money(w.monthlyLimit)}<div class="prog ${mp >= 85 ? "danger" : ""}"><i style="width:${mp}%"></i></div></td><td><div class="btns"><button type="button" class="small secondary" data-act="wal-log" data-id="${esc(w.id)}">📜 الحركات</button>${hasRole("الإدارة","مدير الفرع") ? `<button type="button" class="small success" data-act="wal-adjust" data-id="${esc(w.id)}">± تعديل رصيد</button><button type="button" class="small secondary" data-act="wal-edit" data-id="${esc(w.id)}">تعديل</button>` : ""}</div></td></tr>`;
+  }).join("");
+  const brOpts = st.branches.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("");
+  return (hasRole("الإدارة","مدير الفرع") ? panelBox("➕ إضافة محفظة جديدة", `<form id="walletForm"><div class="formgrid"><div class="field"><label>اسم المحفظة *</label><input name="name" required placeholder="مثال: فودافون كاش 2"></div><div class="field"><label>الشركة / النوع</label><select name="provider"><option>Vodafone Cash</option><option>Orange Cash</option><option>Etisalat Cash</option><option>WE Pay</option><option>InstaPay</option><option>محفظة أخرى</option></select></div><div class="field"><label>رقم المحفظة</label><input name="number" type="tel" placeholder="010xxxxxxxx"></div><div class="field"><label>الفرع</label><select name="branchId">${brOpts}</select></div><div class="field"><label>الرصيد الحالي *</label><input name="balance" type="number" step="0.5" value="0" required></div><div class="field"><label>الحد اليومي *</label><input name="dailyLimit" type="number" value="60000" required></div><div class="field"><label>الحد الشهري *</label><input name="monthlyLimit" type="number" value="200000" required></div></div><div class="actions"><button type="submit">حفظ المحفظة</button></div></form>`) : "") +
+    panelBox(`📱 المحافظ المسجلة (${wallets.length})`, makeTable(["المحفظة","الرقم","الفرع","الرصيد الحالي","الحد اليومي","الحد الشهري","إجراء"], rows));
+}
+
+function viewCards() {
+  const cards = st.cards.filter((c) => matchBranch(c.branchId));
+  const rows = cards.map((c) => {
+    const u = getUsage(c);
+    return `<tr><td><b>${esc(c.bank)}</b><br><small style="color:var(--muted)">${esc(c.label || "")}</small></td><td><span class="pill">**** ${esc(c.last4)}</span></td><td>${esc(branchName(c.branchId))}</td><td><b>${money(c.balance)}</b></td><td>${money(u.daily)} / ${money(c.dailyLimit)}</td><td>${money(u.monthly)} / ${money(c.monthlyLimit)}</td><td><div class="btns"><button type="button" class="small secondary" data-act="card-log" data-id="${esc(c.id)}">📜 الحركات</button>${hasRole("الإدارة","مدير الفرع") ? `<button type="button" class="small success" data-act="card-adjust" data-id="${esc(c.id)}">± رصيد</button>` : ""}</div></td></tr>`;
+  }).join("");
+  const brOpts = st.branches.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("");
+  return (hasRole("الإدارة","مدير الفرع") ? panelBox("➕ إضافة بطاقة بنكية", `<form id="cardForm"><div class="formgrid"><div class="field"><label>اسم البنك *</label><input name="bank" required placeholder="مثال: البنك الأهلي / CIB"></div><div class="field"><label>وصف البطاقة</label><input name="label" placeholder="مثال: ماكينة فيزا 1"></div><div class="field"><label>آخر 4 أرقام *</label><input name="last4" maxlength="4" minlength="4" required placeholder="1234"></div><div class="field"><label>الفرع</label><select name="branchId">${brOpts}</select></div><div class="field"><label>الرصيد الحالي *</label><input name="balance" type="number" step="0.5" value="0" required></div><div class="field"><label>الحد اليومي *</label><input name="dailyLimit" type="number" value="100000" required></div><div class="field"><label>الحد الشهري *</label><input name="monthlyLimit" type="number" value="500000" required></div></div><div class="actions"><button type="submit">حفظ البطاقة</button></div></form>`) : "") +
+    panelBox(`💳 البطاقات البنكية (${cards.length})`, makeTable(["البنك","آخر 4 أرقام","الفرع","الرصيد","الحد اليومي","الحد الشهري","إجراء"], rows));
+}
+
+function viewSafe() {
+  const td = dayKey(), branches = st.branches.filter((b) => matchBranch(b.id));
+  const safeLogs = st.safeLogs.filter((l) => matchBranch(l.branchId));
+  const opsToday = st.ops.filter((o) => o.day === td && o.status !== "ملغاة" && matchBranch(o.branchId));
+  const cashIn = opsToday.filter((o) => o.cashDelta > 0).reduce((a, o) => a + o.cashDelta, 0) + safeLogs.filter((l) => l.day === td && l.delta > 0).reduce((a, l) => a + l.delta, 0);
+  const cashOut = opsToday.filter((o) => o.cashDelta < 0).reduce((a, o) => a + Math.abs(o.cashDelta), 0) + safeLogs.filter((l) => l.day === td && l.delta < 0).reduce((a, l) => a + Math.abs(l.delta), 0);
+  const expToday = safeLogs.filter((l) => l.day === td && l.kind === "مصروف").reduce((a, l) => a + Math.abs(l.delta), 0);
+  const revToday = safeLogs.filter((l) => l.day === td && l.kind === "إيراد").reduce((a, l) => a + l.delta, 0);
+  const totalSafe = branches.reduce((a, x) => a + Number(x.safeCash || 0), 0);
+  const totalOpen = branches.reduce((a, x) => a + Number(x.safeOpening || 0), 0);
+  const totalCustody = branches.reduce((a, x) => a + Number(x.custody || 0), 0);
+
+  const brCards = branches.map((br) => {
+    const diff = Number(br.lastCountDiff || 0);
+    const appTxt = br.lastCountActual != null ? (br.countApprovedBy ? `<span class="pill green">معتمد (${esc(br.countApprovedBy)})</span>` : `<span class="pill orange">بانتظار الاعتماد</span>`) : "لم يُجرد اليوم";
+    const appBtn = (hasRole("الإدارة","مدير الفرع") && br.lastCountActual != null && !br.countApprovedBy) ? `<button type="button" class="small success" data-act="approve-count" data-id="${esc(br.id)}">✅ اعتماد الجرد</button>` : "";
+    return `<tr><td><b>${esc(br.name)}</b></td><td>${money(br.safeOpening)}</td><td><b>${money(br.safeCash)}</b></td><td>${money(br.custody || 0)}</td><td>${br.lastCountActual != null ? money(br.lastCountActual) : "—"}</td><td style="color:${diff === 0 ? "var(--green)" : "var(--red)"}"><b>${money(diff)}</b></td><td>${appTxt}</td><td><div class="btns"><button type="button" class="small secondary" data-act="open-count" data-id="${esc(br.id)}">🧮 جرد الآن</button>${appBtn}</div></td></tr>`;
+  }).join("");
+  const logRows = safeLogs.slice(0, 40).map((l) => `<tr><td>${esc(l.day)} ${esc(l.time)}</td><td>${esc(branchName(l.branchId))}</td><td><span class="pill ${l.delta >= 0 ? "green" : "red"}">${esc(l.kind)}</span></td><td style="color:${l.delta >= 0 ? "var(--green)" : "var(--red)"}"><b>${money(l.delta)}</b></td><td>${esc(l.notes || "—")}</td><td>${esc(l.empName)}</td></tr>`).join("");
+  const brOpts = branches.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+
+  return `<div class="cards">${statCard("رصيد الخزنة الحالي", money(totalSafe), "🏦", "بداية اليوم: " + money(totalOpen))}${statCard("المقبوضات اليوم", money(cashIn), "📥", "منها إيرادات: " + money(revToday))}${statCard("المدفوعات اليوم", money(cashOut), "📤", "منها مصروفات: " + money(expToday))}${statCard("العهدة المسجلة", money(totalCustody), "💼")}</div>
+    ${panelBox("🧮 حالة الخزائن والجرد الفعلي", makeTable(["الفرع","بداية اليوم","الرصيد الدفتري","العهدة","الجرد الفعلي","الفرق","حالة الجرد","إجراء"], brCards))}
+    ${panelBox("➕ تسجيل حركة خزنة (مصروف / إيراد / عهدة / تغذية خزنة)", `<form id="safeLogForm"><div class="formgrid"><div class="field"><label>الفرع</label><select name="branchId">${brOpts}</select></div><div class="field"><label>النوع</label><select name="kind"><option value="مصروف">مصروف (خصم من الخزنة)</option><option value="إيراد">إيراد إضافي (إضافة للخزنة)</option><option value="تغذية خزنة">تغذية خزنة (إضافة)</option><option value="عهدة تسليم">تسليم عهدة لموظف (خصم)</option><option value="عهدة استرداد">استرداد عهدة (إضافة)</option><option value="بداية يوم">تحديث رصيد بداية اليوم</option></select></div><div class="field"><label>المبلغ (ج.م) *</label><input name="amount" type="number" min="0.5" step="0.5" required></div><div class="field" style="grid-column:1/-1"><label>البيان / السبب *</label><input name="notes" required placeholder="مثال: فاتورة كهرباء / تغذية خزنة / عهدة كاشير"></div></div><div class="actions"><button type="submit">حفظ الحركة</button></div></form>`)}
+    ${panelBox("📜 سجل حركات الخزنة", makeTable(["الوقت","الفرع","النوع","المبلغ","البيان","المسؤول"], logRows))}`;
+}
+
+function viewCustomers() {
+  const q = (SC.searchQ || "").trim().toLowerCase();
+  const list = st.customers.filter((c) => !q || String(c.name || "").toLowerCase().includes(q) || String(c.phone || "").includes(q));
+  const rows = list.map((c) => `<tr><td><b>${esc(c.name || "عميل")}</b> ${c.vip ? '<span class="pill orange">⭐ مميز VIP</span>' : ""}</td><td>${esc(c.phone)}</td><td><b>${c.opsCount || 0}</b></td><td><b>${money(c.totalVolume || 0)}</b></td><td>${esc(c.lastOpDate || "—")} <small style="color:var(--muted)">${esc(c.lastOpType || "")}</small></td><td>${esc(c.notes || "—")}</td><td><div class="btns"><button type="button" class="small warn" data-act="tog-vip" data-id="${esc(c.id)}">${c.vip ? "إلغاء VIP" : "⭐ تمييز"}</button><button type="button" class="small secondary" data-act="edit-cust" data-id="${esc(c.id)}">ملاحظات/تعديل</button></div></td></tr>`).join("");
+  return panelBox("➕ إضافة عميل جديد", `<form id="custForm"><div class="formgrid"><div class="field"><label>الاسم *</label><input name="name" required></div><div class="field"><label>الهاتف *</label><input name="phone" type="tel" required></div><div class="field"><label>ملاحظات</label><input name="notes"></div></div><div class="actions"><button type="submit">حفظ العميل</button><label style="font-size:12px"><input type="checkbox" name="vip"> عميل مميز VIP</label></div></form>`) +
+    panelBox(`🤝 العملاء (${list.length})`, makeTable(["العميل","الهاتف","العمليات","إجمالي التعاملات","آخر عملية","ملاحظات","إجراء"], rows), `<input id="custSearchBox" class="search" style="max-width:220px" placeholder="بحث بالاسم أو الهاتف..." value="${esc(SC.searchQ)}">`);
+}
+
+function viewSearch() {
+  const q = (SC.searchQ || "").trim().toLowerCase(), tp = SC.searchType || "", dt = SC.searchDate || "";
+  const res = st.ops.filter((o) => {
+    if (!matchBranch(o.branchId)) return false;
+    if (tp && o.type !== tp) return false;
+    if (dt && o.day !== dt) return false;
+    if (!q) return true;
+    return String(o.code || "").toLowerCase().includes(q) || String(o.phone || "").includes(q) || String(o.customerName || "").toLowerCase().includes(q) || String(o.empName || "").toLowerCase().includes(q) || String(o.notes || "").toLowerCase().includes(q);
+  }).slice(0, 120);
+  const rows = res.map((o) => `<tr><td><b>${esc(o.code)}</b></td><td>${esc(o.day)} ${esc(o.time)}</td><td>${esc(branchName(o.branchId))}</td><td><span class="pill">${esc(o.type)}</span></td><td>${esc(o.customerName || "—")} (${esc(o.phone || "—")})</td><td><b>${money(o.amount)}</b></td><td>${money(o.profit)}</td><td>${esc(o.empName)}</td><td><button type="button" class="small secondary" data-act="print-op" data-id="${esc(o.id)}">🖨️</button></td></tr>`).join("");
+  const typeOpts = `<option value="">كل الأنواع</option>` + getAllOpTypes().map((t) => `<option value="${esc(t)}" ${tp === t ? "selected" : ""}>${esc(t)}</option>`).join("");
+  return panelBox("🔍 البحث السريع في العمليات", `<div class="formgrid"><div class="field"><label>بحث (هاتف / عميل / رقم عملية / موظف)</label><input id="globalSearchIn" class="search" placeholder="اكتب هنا..." value="${esc(SC.searchQ)}"></div><div class="field"><label>نوع العملية</label><select id="globalSearchType">${typeOpts}</select></div><div class="field"><label>التاريخ</label><input id="globalSearchDate" type="date" value="${esc(dt)}"></div></div>`) +
+    panelBox(`النتائج (${res.length})`, makeTable(["رقم العملية","التاريخ","الفرع","النوع","العميل/الهاتف","المبلغ","الربح","الموظف","طباعة"], rows));
+}
+
+function viewReports() {
+  const td = dayKey();
+  const inPeriod = (d) => {
+    if (!d || SC.repPeriod === "all") return true;
+    if (SC.repPeriod === "today") return d === td;
+    if (SC.repPeriod === "week") { const w = new Date(); w.setDate(w.getDate() - 7); return d >= dayKey(w.getTime()); }
+    if (SC.repPeriod === "month") return d.slice(0, 7) === td.slice(0, 7);
+    if (SC.repPeriod === "year") return d.slice(0, 4) === td.slice(0, 4);
+    if (SC.repPeriod === "custom") { if (SC.repFrom && d < SC.repFrom) return false; if (SC.repTo && d > SC.repTo) return false; return true; }
+    return true;
+  };
+  const ops = st.ops.filter((o) => o.status !== "ملغاة" && inPeriod(o.day) && (SC.repBranch === "ALL" || o.branchId === SC.repBranch) && (SC.repEmp === "ALL" || o.empId === SC.repEmp));
+  const totalVol = ops.reduce((a, o) => a + Number(o.amount || 0), 0), totalComm = ops.reduce((a, o) => a + Number(o.commission || 0), 0), totalProf = ops.reduce((a, o) => a + Number(o.profit || 0), 0);
+  const expSum = st.safeLogs.filter((l) => l.kind === "مصروف" && inPeriod(l.day) && (SC.repBranch === "ALL" || l.branchId === SC.repBranch)).reduce((a, l) => a + Math.abs(l.delta), 0);
+  const byType = {}, byEmp = {}, byWal = {};
+  ops.forEach((o) => {
+    byType[o.type] = byType[o.type] || { c: 0, v: 0, p: 0 }; byType[o.type].c++; byType[o.type].v += o.amount; byType[o.type].p += o.profit;
+    byEmp[o.empName] = byEmp[o.empName] || { c: 0, v: 0, p: 0 }; byEmp[o.empName].c++; byEmp[o.empName].v += o.amount; byEmp[o.empName].p += o.profit;
+    const wn = o.walletName || o.cardName || "الخزنة"; byWal[wn] = byWal[wn] || { c: 0, v: 0, p: 0 }; byWal[wn].c++; byWal[wn].v += o.amount; byWal[wn].p += o.profit;
+  });
+  const rowsT = Object.entries(byType).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${v.c}</td><td>${money(v.v)}</td><td style="color:var(--green)"><b>${money(v.p)}</b></td></tr>`).join("");
+  const rowsE = Object.entries(byEmp).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${v.c}</td><td>${money(v.v)}</td><td style="color:var(--green)"><b>${money(v.p)}</b></td></tr>`).join("");
+  const rowsW = Object.entries(byWal).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${v.c}</td><td>${money(v.v)}</td><td style="color:var(--green)"><b>${money(v.p)}</b></td></tr>`).join("");
+
+  return panelBox("🎛️ تصفية التقرير",
+    `<div class="formgrid no-print">
+      <div class="field"><label>الفترة</label><select id="repPeriodSel"><option value="today" ${SC.repPeriod==="today"?"selected":""}>يومي (اليوم)</option><option value="week" ${SC.repPeriod==="week"?"selected":""}>أسبوعي (آخر 7 أيام)</option><option value="month" ${SC.repPeriod==="month"?"selected":""}>شهري (الشهر الحالي)</option><option value="year" ${SC.repPeriod==="year"?"selected":""}>سنوي (السنة الحالية)</option><option value="custom" ${SC.repPeriod==="custom"?"selected":""}>فترة مخصصة</option><option value="all" ${SC.repPeriod==="all"?"selected":""}>الكل</option></select></div>
+      ${hasRole("الإدارة") ? `<div class="field"><label>الفرع</label><select id="repBrSel"><option value="ALL">جميع الفروع</option>${st.branches.map((b) => `<option value="${esc(b.id)}" ${SC.repBranch===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div>` : ""}
+      <div class="field"><label>الموظف</label><select id="repEmpSel"><option value="ALL">جميع الموظفين</option>${st.users.map((u) => `<option value="${esc(u.id)}" ${SC.repEmp===u.id?"selected":""}>${esc(u.name)}</option>`).join("")}</select></div>
+      ${SC.repPeriod === "custom" ? `<div class="field"><label>من</label><input id="repFromIn" type="date" value="${esc(SC.repFrom)}"></div><div class="field"><label>إلى</label><input id="repToIn" type="date" value="${esc(SC.repTo)}"></div>` : ""}
+    </div>
+    <div class="actions no-print"><button type="button" data-act="print-page">🖨️ طباعة / حفظ PDF</button><button type="button" class="success" data-act="export-excel">📥 تصدير إلى Excel (CSV)</button></div>`) +
+    `<div class="cards">${statCard("عدد العمليات", ops.length, "⚡")}${statCard("إجمالي حجم التداول", money(totalVol), "📊")}${statCard("إجمالي العمولات والأرباح", money(totalProf), "💰", "العمولات: " + money(totalComm))}${statCard("صافي الربح بعد المصروفات", money(totalProf - expSum), "📈", "مصروفات: " + money(expSum))}</div>
+    <div class="grid2">${panelBox("حسب نوع العملية", makeTable(["النوع","العدد","الحجم","الأرباح"], rowsT))}${panelBox("حسب الموظف", makeTable(["الموظف","العمليات","الحجم","الأرباح"], rowsE))}</div>
+    ${panelBox("حسب المحفظة / البطاقة", makeTable(["الحساب","العمليات","الحجم","الأرباح"], rowsW))}`;
+}
+
+// 11.9 الموظفون والرواتب والسلف والحوافز والوقت الإضافي
+function viewStaff() {
+  const td = dayKey();
+  const users = st.users.filter((u) => (hasRole("الإدارة") || u.branchId === SC.user.branchId) && matchBranch(u.branchId));
+  let sumNet = 0, sumAdv = 0, sumExtras = 0;
+  const rows = users.map((u) => {
+    const p = calcEmpPayroll(u);
+    sumNet += p.net; sumAdv += p.adv; sumExtras += (p.bon + p.ot);
+    const uOps = st.ops.filter((o) => o.empId === u.id && o.status !== "ملغاة");
+    const uProf = uOps.reduce((a, o) => a + Number(o.profit || 0), 0);
+    const attToday = Array.isArray(u.attendanceDates) && u.attendanceDates.includes(td);
+    const absToday = Array.isArray(u.absenceDates) && u.absenceDates.includes(td);
+    const canManage = hasRole("الإدارة") || (hasRole("مدير الفرع") && u.role !== "الإدارة");
+    const togBtn = u.username !== "admin" && canManage ? `<button type="button" class="small ${u.active === false ? "success" : "danger"}" data-act="tog-user" data-id="${esc(u.id)}">${u.active === false ? "تفعيل" : "إيقاف"}</button>` : "";
+    const delBtn = u.username !== "admin" && hasRole("الإدارة") ? `<button type="button" class="small danger" data-act="del-user" data-id="${esc(u.id)}">حذف</button>` : "";
+    return `<tr>
+      <td><b>${esc(u.name)}</b><br><small style="color:var(--muted)">${esc(u.username)} • ${esc(u.role)}</small></td>
+      <td>${esc(branchName(u.branchId))}</td>
+      <td><span class="pill">${esc(u.payType || "شهري")}</span><br><small>${money(u.salary || 0)}</small></td>
+      <td>ح: ${u.attendance || 0} ${attToday ? '<span class="pill green">✓</span>' : ""}<br>غ: ${u.absence || 0} ${absToday ? '<span class="pill red">×</span>' : ""}</td>
+      <td style="color:var(--red)"><b>${money(u.advance || 0)}</b></td>
+      <td style="color:var(--green)"><b>${money(u.bonus || 0)}</b></td>
+      <td style="color:var(--p)"><b>${money(u.overtimePay || 0)}</b><br><small>${u.overtimeHours || 0} ساعة</small></td>
+      <td><b style="font-size:14px;color:${p.net >= 0 ? "var(--green)" : "var(--red)"}">${money(p.net)}</b></td>
+      <td>${uOps.length} عملية<br><small style="color:var(--green)">${money(uProf)}</small></td>
+      <td>${"⭐".repeat(Number(u.rating || 5))}</td>
+      <td><div class="btns">
+        <button type="button" class="small success" data-act="emp-attend" data-id="${esc(u.id)}">حضور</button>
+        <button type="button" class="small warn" data-act="emp-absent" data-id="${esc(u.id)}">غياب</button>
+        ${canManage ? `
+          <button type="button" class="small danger" data-act="emp-adv" data-id="${esc(u.id)}">💸 سلفة/خصم</button>
+          <button type="button" class="small success" data-act="emp-bon" data-id="${esc(u.id)}">🎁 + حافز</button>
+          <button type="button" class="small secondary" data-act="emp-ot" data-id="${esc(u.id)}">⏱️ + إضافي</button>
+          <button type="button" class="small secondary" data-act="emp-log" data-id="${esc(u.id)}">📜 السجل</button>
+          <button type="button" class="small warn" data-act="emp-pay" data-id="${esc(u.id)}">💵 صرف الراتب</button>
+          <button type="button" class="small secondary" data-act="edit-user" data-id="${esc(u.id)}">تعديل</button>
+        ` : ""}
+        ${togBtn}${delBtn}
+      </div></td>
+    </tr>`;
+  }).join("");
+
+  const brOpts = st.branches.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("");
+  const roleOpts = hasRole("الإدارة") ? `<option>الكاشير</option><option>الموظف</option><option>مدير الفرع</option><option>الإدارة</option>` : `<option>الكاشير</option><option>الموظف</option>`;
+
+  return `<div class="cards">
+      ${statCard("الموظفون", users.length, "👥", users.filter((u) => u.active !== false).length + " نشط")}
+      ${statCard("صافي الرواتب المستحقة الآن", money(sumNet), "💵", "بعد خصم السلف")}
+      ${statCard("إجمالي السلف والخصومات", money(sumAdv), "💸")}
+      ${statCard("إجمالي الحوافز والإضافي", money(sumExtras), "🎁")}
+    </div>` +
+    panelBox("➕ إضافة موظف / مستخدم جديد",
+    `<form id="staffForm"><div class="formgrid">
+      <div class="field"><label>الاسم *</label><input name="name" required></div>
+      <div class="field"><label>اسم الدخول *</label><input name="username" autocapitalize="none" required></div>
+      <div class="field"><label>كلمة المرور *</label><input name="password" type="password" minlength="4" required></div>
+      <div class="field"><label>الصلاحية</label><select name="role">${roleOpts}</select></div>
+      <div class="field"><label>الفرع</label><select name="branchId">${brOpts}</select></div>
+      <div class="field"><label>نظام القبض *</label><select name="payType"><option value="شهري">شهري (كل شهر)</option><option value="نصف شهري">نصف شهري (كل 15 يوم)</option><option value="يومي">يومي (باليومية)</option></select></div>
+      <div class="field"><label>قيمة المرتب / اليومية (ج.م) *</label><input name="salary" type="number" min="0" step="0.5" value="3000" required></div>
+      <div class="field"><label>سعر ساعة الوقت الإضافي (ج.م)</label><input name="overtimeRate" type="number" min="0" step="0.5" value="50"></div>
+      <div class="field"><label>تقييم الأداء (1-5)</label><input name="rating" type="number" min="1" max="5" value="5"></div>
+    </div><div class="actions"><button type="submit">إضافة الموظف</button></div></form>`) +
+    panelBox("👥 كشف الموظفين والرواتب (الخصم والإضافة تلقائياً)", makeTable(["الموظف","الفرع","القبض والمرتب","حضور/غياب","السلف (-)","الحوافز (+)","الإضافي (+)","الصافي المستحق","الأداء","التقييم","إجراء"], rows));
+}
+
+function viewBranches() {
+  const rows = st.branches.map((b) => {
+    const wc = st.wallets.filter((w) => w.branchId === b.id).length, ec = st.users.filter((u) => u.branchId === b.id).length, opsC = st.ops.filter((o) => o.branchId === b.id && o.status !== "ملغاة").length;
+    return `<tr><td><b>${esc(b.name)}</b></td><td>${esc(b.phone || "—")}</td><td>${esc(b.address || "—")}</td><td><b>${money(b.safeCash)}</b></td><td>${wc} محفظة</td><td>${ec} موظف</td><td>${opsC} عملية</td><td><button type="button" class="small secondary" data-act="switch-branch" data-id="${esc(b.id)}">فتح لوحة الفرع</button></td></tr>`;
+  }).join("");
+  return panelBox("➕ إضافة فرع جديد", `<form id="branchForm"><div class="formgrid"><div class="field"><label>اسم الفرع *</label><input name="name" required placeholder="مثال: فرع مدينة نصر"></div><div class="field"><label>الهاتف</label><input name="phone" type="tel"></div><div class="field"><label>العنوان</label><input name="address"></div><div class="field"><label>رصيد الخزنة الافتتاحي</label><input name="safeOpening" type="number" value="0" min="0" step="0.5"></div></div><div class="actions"><button type="submit">إنشاء الفرع</button></div></form>`) +
+    panelBox(`🏢 الفروع (${st.branches.length})`, makeTable(["الفرع","الهاتف","العنوان","رصيد الخزنة","المحافظ","الموظفون","العمليات","معاينة"], rows));
+}
+
+function viewAudit() {
+  const logs = st.auditLog.filter((a) => hasRole("الإدارة") || !a.branchId || a.branchId === SC.user.branchId).slice(0, 150);
+  const rows = logs.map((a) => `<tr><td>${new Date(a.ts).toLocaleString("ar-EG")}</td><td><b>${esc(a.user)}</b></td><td><span class="pill ${a.level === "danger" ? "red" : "green"}">${esc(a.action)}</span></td><td>${esc(a.details)}</td></tr>`).join("");
+  return panelBox("🛡️ سجل الأمان والنشاط (Audit Log)", `<div class="notice">🔒 يتم تسجيل كل عملية دخول وخروج وتعديل ومحاولة خاطئة تلقائياً ولا يمكن مسح السجل.</div>` + makeTable(["التاريخ والوقت","المستخدم","الحدث","التفاصيل"], rows));
+}
+
+function viewSettings() {
+  const s = st.settings;
+  const commInputs = Object.entries(s.commissions).map(([k, v]) => `<div class="field"><label>عمولة ${esc(k)}</label><input name="comm_${esc(k)}" type="number" step="0.5" min="0" value="${v}"></div>`).join("");
+  const customRows = (s.customServices || []).map((sv, idx) => `<tr><td><b>${esc(sv.name)}</b></td><td>${money(sv.commission)}</td><td>${sv.cashSign >= 0 ? "تحصيل كاش (+ للخزنة)" : "صرف كاش (- من الخزنة)"}</td><td><button type="button" class="small danger" data-act="del-custom-srv" data-idx="${idx}">حذف</button></td></tr>`).join("");
+
+  return panelBox("⚙️ إعدادات الشركة والأمان والطباعة",
+    `<form id="settingsForm"><div class="formgrid">
+      <div class="field"><label>اسم الشركة / النشاط</label><input name="company" value="${esc(s.company)}" required></div>
+      <div class="field"><label>الشعار الفرعي</label><input name="tagline" value="${esc(s.tagline)}"></div>
+      <div class="field"><label>هاتف الفروع/الإيصال</label><input name="phone" value="${esc(s.phone)}"></div>
+      <div class="field"><label>تذييل الإيصال الحراري</label><input name="receiptFooter" value="${esc(s.receiptFooter)}"></div>
+      <div class="field"><label>مقاس الطابعة الحرارية</label><select name="receiptSize"><option value="80mm" ${s.receiptSize==="80mm"?"selected":""}>80mm (حراري قياسي)</option><option value="58mm" ${s.receiptSize==="58mm"?"selected":""}>58mm (حراري صغير)</option></select></div>
+      <div class="field"><label>القفل التلقائي (بالدقائق)</label><input name="autoLockMin" type="number" min="0" value="${s.autoLockMin}"></div>
+      <div class="field"><label>تنبيه انخفاض رصيد محفظة</label><input name="lowWalletAlert" type="number" min="0" value="${s.lowWalletAlert}"></div>
+      <div class="field"><label>تنبيه قرب الحد (%)</label><input name="limitWarnPct" type="number" min="50" max="100" value="${s.limitWarnPct}"></div>
+      <div class="field"><label>تنبيه العملية الكبيرة</label><input name="largeOpAlert" type="number" min="0" value="${s.largeOpAlert}"></div>
+    </div>
+    <h3 style="font-size:14px;margin:14px 0 8px">💰 العمولات الافتراضية للخدمات (ج.م):</h3>
+    <div class="formgrid">${commInputs}</div>
+    <div class="actions"><label style="font-size:13px"><input type="checkbox" name="autoPrint" ${s.autoPrint ? "checked" : ""}> طباعة الإيصال تلقائياً بعد كل عملية</label><label style="font-size:13px"><input type="checkbox" name="soundOn" ${s.soundOn ? "checked" : ""}> تفعيل التنبيهات الصوتية</label></div>
+    <div class="actions"><button type="submit">💾 حفظ جميع الإعدادات</button></div></form>`) +
+    panelBox("🎨 المظهر والألوان", `<div class="actions"><button type="button" class="secondary" data-act="set-color" data-c="default">🔵 أزرق مالي</button><button type="button" class="secondary" data-act="set-color" data-c="theme-emerald">🟢 أخضر بنكي</button><button type="button" class="secondary" data-act="set-color" data-c="theme-royal">🟣 بنفسجي حديث</button><button type="button" class="secondary" data-act="set-color" data-c="theme-gold">🟡 ذهبي فخم</button><button type="button" class="warn" id="settingsThemeBtn">تبديل الوضع الليلي/النهاري</button></div>`) +
+    panelBox("➕ إضافة خدمات إلكترونية جديدة بسهولة", `<form id="customSrvForm"><div class="formgrid"><div class="field"><label>اسم الخدمة *</label><input name="name" required placeholder="مثال: دفع مصاريف جامعات / تذاكر"></div><div class="field"><label>العمولة الافتراضية</label><input name="commission" type="number" min="0" step="0.5" value="10" required></div><div class="field"><label>تأثير الخزنة</label><select name="cashSign"><option value="1">تحصيل كاش (+ للخزنة)</option><option value="-1">صرف كاش (- من الخزنة)</option></select></div></div><div class="actions"><button type="submit">إضافة الخدمة</button></div></form>` + makeTable(["الخدمة","العمولة","حركة الخزنة","حذف"], customRows)) +
+    panelBox("💾 النسخ الاحتياطي المشفر والاستيراد والتصدير", `<div class="actions"><button type="button" data-act="backup-json">⬇️ تنزيل نسخة احتياطية (JSON)</button><button type="button" class="warn" data-act="backup-enc">🔐 تنزيل نسخة مشفرة بكلمة سر</button><label class="secondary" style="padding:10px 14px;border-radius:11px;cursor:pointer;font-weight:700">⬆️ استرجاع نسخة (عادية أو مشفرة)<input id="restoreFileIn" type="file" accept=".json,.scbak" hidden></label></div>`);
+}
+
+/* =========================================================
+   12. المحرك الرئيسي للعرض (Main Render Engine)
+   ========================================================= */
+function render() {
+  if (!SC.user) return;
+  const ae = document.activeElement, aid = ae && ae.id ? ae.id : null;
+  buildNav();
+  const views = { dashboard: viewDashboard, ops: viewOps, wallets: viewWallets, cards: viewCards, safe: viewSafe, customers: viewCustomers, search: viewSearch, reports: viewReports, staff: viewStaff, branches: viewBranches, audit: viewAudit, settings: viewSettings };
+  const nav = NAV.find((n) => n[0] === SC.tab);
+  $("view").innerHTML = (nav && hasRole(...nav[3]) && views[SC.tab]) ? views[SC.tab]() : `<div class="notice err">غير مصرح لك بالوصول لهذه الشاشة</div>`;
+  if (SC.tab === "dashboard") setTimeout(drawDashboardCharts, 20);
+  if (aid && $(aid)) $(aid).focus();
+}
+
+/* =========================================================
+   13. منطق العمليات وطباعة الإيصالات (Operations & Thermal Print)
+   ========================================================= */
+function printThermalReceipt(op) {
+  const w = window.open("", "_blank", "width=380,height=640");
+  if (!w) return toast("المتصفح منع نافذة الطباعة، اسمح بالنوافذ المنبثقة");
+  const sz = st.settings.receiptSize === "58mm" ? "210px" : "300px";
+  const d = w.document; d.open(); d.close(); d.documentElement.dir = "rtl"; d.title = "إيصال " + op.code;
+  d.body.style.cssText = `font-family:Tahoma,Arial,sans-serif;width:${sz};margin:auto;padding:12px;direction:rtl;color:#000;background:#fff;font-size:12px`;
+  d.body.innerHTML = `<div style="text-align:center;border-bottom:1px dashed #333;padding-bottom:8px;margin-bottom:8px"><h2 style="margin:0;font-size:16px">${esc(st.settings.company)}</h2><div>${esc(branchName(op.branchId))} • ${esc(st.settings.phone)}</div><div style="margin-top:4px;font-weight:bold">إيصال رقم: ${esc(op.code)}</div></div><p style="margin:4px 0">التاريخ: ${esc(op.day)} | ${esc(op.time)}</p><p style="margin:4px 0">العملية: <b>${esc(op.type)}</b></p>${op.phone ? `<p style="margin:4px 0">الهاتف: <b>${esc(op.phone)}</b></p>` : ""}${op.customerName ? `<p style="margin:4px 0">العميل: ${esc(op.customerName)}</p>` : ""}${op.walletName ? `<p style="margin:4px 0">الحساب: ${esc(op.walletName)}</p>` : ""}${op.cardName ? `<p style="margin:4px 0">البطاقة: ${esc(op.cardName)}</p>` : ""}<hr style="border:0;border-top:1px dashed #333;margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>المبلغ:</span><b>${money(op.amount)}</b></div><div style="display:flex;justify-content:space-between;margin-top:4px"><span>العمولة:</span><b>${money(op.commission)}</b></div><div style="display:flex;justify-content:space-between;margin-top:4px;font-size:15px;border-top:1px solid #000;padding-top:4px"><span>الإجمالي:</span><b>${money(Number(op.amount) + Number(op.commission))}</b></div><hr style="border:0;border-top:1px dashed #333;margin:8px 0"><p style="margin:4px 0;font-size:11px">الموظف: ${esc(op.empName)} | الحالة: ${esc(op.status)}</p><p style="text-align:center;margin-top:10px;font-size:11px">${esc(st.settings.receiptFooter)}</p>`;
+  setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 250);
+}
+
+function executeOperation(form) {
+  const f = new FormData(form);
+  const branchId = String(f.get("branchId") || SC.user.branchId);
+  const br = st.branches.find((b) => b.id === branchId); if (!br) return toast("اختر فرعاً صحيحاً");
+  const type = SC.opType, amount = Number(f.get("amount")), commission = Number(f.get("commission") || 0), profit = Number(f.get("profit") || 0);
+  const phone = norm(String(f.get("phone") || "").trim()), customerName = String(f.get("customerName") || "").trim(), notes = String(f.get("notes") || "").trim();
+  const walletId = String(f.get("walletId") || ""), targetWalletId = String(f.get("targetWalletId") || ""), cardId = String(f.get("cardId") || "");
+  if (!amount || amount <= 0) return toast("أدخل مبلغاً صحيحاً");
+
+  const dupMin = Number(st.settings.dupWarnMin || 3);
+  if (phone) {
+    const dup = st.ops.find((o) => o.status !== "ملغاة" && o.phone === phone && o.type === type && Number(o.amount) === amount && (Date.now() - o.ts) < dupMin * 60000);
+    if (dup && !confirm(`⚠️ تنبيه تكرار: نفس الهاتف (${phone}) ونفس المبلغ (${money(amount)}) تم منذ دقائق! هل تريد المتابعة؟`)) return;
+  }
+  if (amount >= Number(st.settings.largeOpAlert || 10000)) { beep(660); if (!confirm(`⚠️ تنبيه عملية كبيرة (${money(amount)}). تأكيد التنفيذ؟`)) return; }
+
+  let w = walletId ? st.wallets.find((x) => x.id === walletId) : null;
+  let tw = targetWalletId ? st.wallets.find((x) => x.id === targetWalletId) : null;
+  let c = cardId ? st.cards.find((x) => x.id === cardId) : null;
+  let cashDelta = 0, walletDelta = 0, targetWalletDelta = 0, cardDelta = 0;
+
+  if (type === "سحب محفظة") {
+    if (!w) return toast("اختر المحفظة"); if (br.safeCash < amount) return toast("رصيد الخزنة غير كافٍ لصرف المبلغ!");
+    walletDelta = amount; cashDelta = -amount + commission; addUsage(w, amount);
+  } else if (type === "إيداع محفظة") {
+    if (!w) return toast("اختر المحفظة"); if (w.balance < amount) return toast("رصيد المحفظة غير كافٍ!");
+    walletDelta = -amount; cashDelta = amount + commission; addUsage(w, amount);
+  } else if (type === "تحويل بين المحافظ") {
+    if (!w || !tw || w.id === tw.id) return toast("اختر محفظة مُرسِلة ومحفظة مستلِمة مختلفتين"); if (w.balance < amount) return toast("رصيد المحفظة المُرسِلة غير كافٍ!");
+    walletDelta = -amount; targetWalletDelta = amount; cashDelta = commission; addUsage(w, amount); addUsage(tw, amount);
+  } else if (type === "سحب فيزا") {
+    if (!c) return toast("اختر البطاقة البنكية"); if (br.safeCash < amount) return toast("رصيد الخزنة غير كافٍ!");
+    cardDelta = amount; cashDelta = -amount + commission; addUsage(c, amount);
+  } else if (type === "إيداع فيزا") {
+    if (!c) return toast("اختر البطاقة البنكية"); if (c.balance < amount) return toast("رصيد البطاقة غير كافٍ!");
+    cardDelta = -amount; cashDelta = amount + commission; addUsage(c, amount);
+  } else {
+    const customSrv = (st.settings.customServices || []).find((x) => x.name === type);
+    const sign = customSrv ? Number(customSrv.cashSign) : 1;
+    if (w) { if (w.balance < amount) return toast("رصيد المحفظة غير كافٍ!"); walletDelta = -amount; addUsage(w, amount); }
+    cashDelta = sign >= 0 ? (amount + commission) : (-amount + commission);
+  }
+
+  br.safeCash = Number(br.safeCash || 0) + cashDelta;
+  if (w) w.balance = Number(w.balance || 0) + walletDelta;
+  if (tw) tw.balance = Number(tw.balance || 0) + targetWalletDelta;
+  if (c) c.balance = Number(c.balance || 0) + cardDelta;
+
+  st.counters.opSeq = Number(st.counters.opSeq || 0) + 1;
+  const code = "SC-" + String(st.counters.opSeq).padStart(5, "0"), now = Date.now();
+  const op = { id: uid(), code, ts: now, day: dayKey(now), time: tmStr(now), branchId, empId: SC.user.id, empName: SC.user.name, type, customerName, phone, amount, commission, profit, walletId: w ? w.id : "", walletName: w ? w.name : "", targetWalletId: tw ? tw.id : "", targetWalletName: tw ? tw.name : "", cardId: c ? c.id : "", cardName: c ? `${c.bank} ****${c.last4}` : "", cashDelta, walletDelta, targetWalletDelta, cardDelta, status: "مكتملة", notes };
+  st.ops.unshift(op);
+
+  if (phone) {
+    let cust = st.customers.find((x) => x.phone === phone);
+    if (!cust) { cust = { id: uid(), name: customerName || "عميل", phone, opsCount: 0, totalVolume: 0, lastOpDate: "", lastOpType: "", notes: "", vip: false }; st.customers.unshift(cust); }
+    if (customerName && (cust.name === "عميل" || !cust.name)) cust.name = customerName;
+    cust.opsCount = Number(cust.opsCount || 0) + 1; cust.totalVolume = Number(cust.totalVolume || 0) + amount; cust.lastOpDate = op.day; cust.lastOpType = op.type;
+  }
+
+  logAudit("تنفيذ عملية", `${code}: ${type} بمبلغ ${money(amount)}`, amount >= Number(st.settings.largeOpAlert || 10000) ? "danger" : "info");
+  save(); beep(920); render(); toast(`✅ تمت العملية ${code} بنجاح`);
+  if (f.get("printNow")) printThermalReceipt(op);
+}
+
+function reverseOperation(opId) {
+  const op = st.ops.find((o) => o.id === opId); if (!op || op.status === "ملغاة") return;
+  if (!confirm(`تأكيد عكس وإلغاء العملية ${op.code} (${money(op.amount)})؟ سيتم رد الأرصدة للخزنة والمحفظة مع تسجيلها في سجل الأمان.`)) return;
+  const br = st.branches.find((b) => b.id === op.branchId); if (br) br.safeCash = Number(br.safeCash || 0) - Number(op.cashDelta || 0);
+  if (op.walletId) { const w = st.wallets.find((x) => x.id === op.walletId); if (w) w.balance -= Number(op.walletDelta || 0); }
+  if (op.targetWalletId) { const tw = st.wallets.find((x) => x.id === op.targetWalletId); if (tw) tw.balance -= Number(op.targetWalletDelta || 0); }
+  if (op.cardId) { const c = st.cards.find((x) => x.id === op.cardId); if (c) c.balance -= Number(op.cardDelta || 0); }
+  op.status = "ملغاة"; op.reversedBy = SC.user.name; op.reversedAt = dayKey() + " " + tmStr(Date.now());
+  logAudit("عكس عملية", `تم عكس العملية ${op.code} (${op.type} - ${money(op.amount)})`, "danger");
+  save(); render(); toast(`تم عكس العملية ${op.code}`);
+}
+
+/* =========================================================
+   14. التشفير السريع للنسخ الاحتياطي (Encrypted Backup Helper)
+   ========================================================= */
+function xorCrypt(text, key) {
+  let out = ""; for (let i = 0; i < text.length; i++) out += String.fromCharCode(text.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+  return btoa(unescape(encodeURIComponent(out)));
+}
+function xorDecrypt(b64, key) {
+  const txt = decodeURIComponent(escape(atob(b64))); let out = "";
+  for (let i = 0; i < txt.length; i++) out += String.fromCharCode(txt.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+  return out;
+}
+
+/* =========================================================
+   15. مستمعات الأحداث والاختصارات (Event Listeners & Shortcuts)
+   ========================================================= */
+["mousemove","keydown","touchstart","click"].forEach((ev) => document.addEventListener(ev, () => { SC.lastActivity = Date.now(); }, { passive: true }));
+setInterval(() => {
+  const mins = Number(st.settings.autoLockMin || 0);
+  if (SC.user && mins > 0 && (Date.now() - SC.lastActivity) > mins * 60000) lockSession("انتهاء وقت الجلسة تلقائياً");
+}, 10000);
+
+document.addEventListener("keydown", (e) => {
+  if (!SC.user) return;
+  if (e.key === "Escape") { closeM(); return; }
+  if (e.key === "F1") { e.preventDefault(); SC.tab = "dashboard"; render(); }
+  else if (e.key === "F2") { e.preventDefault(); SC.tab = "ops"; render(); }
+  else if (e.key === "F3") { e.preventDefault(); SC.tab = "search"; render(); }
+  else if (e.key === "F4") { e.preventDefault(); SC.tab = "safe"; render(); }
+  else if (e.altKey && (e.key === "l" || e.key === "L")) { e.preventDefault(); lockSession("اختصار لوحة المفاتيح"); }
+});
+
+$("loginThemeBtn").addEventListener("click", () => applyTheme(document.body.classList.contains("dark") ? "light" : "dark"));
+$("themeBtn").addEventListener("click", () => applyTheme(document.body.classList.contains("dark") ? "light" : "dark"));
+$("soundBtn").addEventListener("click", () => { st.settings.soundOn = !st.settings.soundOn; $("soundBtn").textContent = st.settings.soundOn ? "🔔 صوت" : "🔕 صامت"; save(); if (st.settings.soundOn) beep(); });
+$("lockBtn").addEventListener("click", () => lockSession("قفل يدوي سريع"));
+$("logoutBtn").addEventListener("click", () => lockSession("تسجيل خروج"));
+$("shortcutsBtn").addEventListener("click", () => modal(`<h3>⌨️ اختصارات لوحة المفاتيح</h3><ul style="line-height:2;font-size:13px"><li><b>F1</b> — الصفحة الرئيسية</li><li><b>F2</b> — شاشة العمليات</li><li><b>F3</b> — البحث السريع</li><li><b>F4</b> — الخزنة والجرد</li><li><b>Alt + L</b> — قفل الشاشة فوراً</li><li><b>Esc</b> — إغلاق النوافذ</li></ul><div class="actions"><button type="button" data-mact="close">إغلاق</button></div>`));
+
+$("activeBranchSelect").addEventListener("change", (e) => { SC.branchFilter = e.target.value; render(); });
+$("loginForm").addEventListener("submit", (e) => { e.preventDefault(); doLogin(); });
+$("loginBtn").addEventListener("click", (e) => { e.preventDefault(); doLogin(); });
+$("modalWrap").addEventListener("click", (e) => { if (e.target === $("modalWrap")) closeM(); });
+$("nav").addEventListener("click", (e) => { const b = e.target.closest("[data-nav]"); if (!b) return; SC.tab = b.dataset.nav; SC.pendingRemoteRender = false; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+$("view").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const fm = e.target, f = new FormData(fm);
+  if (fm.id === "opForm") executeOperation(fm);
+  else if (fm.id === "walletForm") {
+    const w = { id: uid(), branchId: String(f.get("branchId")), name: String(f.get("name")).trim(), provider: String(f.get("provider")), number: norm(String(f.get("number") || "").trim()), balance: Number(f.get("balance")), dailyLimit: Number(f.get("dailyLimit")), monthlyLimit: Number(f.get("monthlyLimit")), dailyUsed: 0, monthlyUsed: 0, dailyDate: dayKey(), monthlyKey: monthKey() };
+    st.wallets.push(w); logAudit("إضافة محفظة", `${w.name} (${w.provider}) برصيد ${money(w.balance)}`); save(); render(); toast("تمت إضافة المحفظة");
+  }
+  else if (fm.id === "cardForm") {
+    const c = { id: uid(), branchId: String(f.get("branchId")), bank: String(f.get("bank")).trim(), label: String(f.get("label") || "").trim(), last4: norm(String(f.get("last4")).trim()), balance: Number(f.get("balance")), dailyLimit: Number(f.get("dailyLimit")), monthlyLimit: Number(f.get("monthlyLimit")), dailyUsed: 0, monthlyUsed: 0, dailyDate: dayKey(), monthlyKey: monthKey() };
+    st.cards.push(c); logAudit("إضافة بطاقة بنكية", `${c.bank} ****${c.last4}`); save(); render(); toast("تمت إضافة البطاقة");
+  }
+  else if (fm.id === "safeLogForm") {
+    const br = st.branches.find((b) => b.id === String(f.get("branchId")));
+    const kind = String(f.get("kind")), amt = Number(f.get("amount")), notes = String(f.get("notes") || "").trim();
+    if (!br || amt <= 0) return toast("تحقق من البيانات");
+    if (kind === "بداية يوم") {
+      br.safeOpening = amt; br.safeCash = amt;
+      st.safeLogs.unshift({ id: uid(), day: dayKey(), time: tmStr(Date.now()), branchId: br.id, kind, delta: amt, notes, empName: SC.user.name });
+    } else {
+      const sign = (kind === "مصروف" || kind === "عهدة تسليم") ? -1 : 1, delta = sign * amt;
+      if (kind === "عهدة تسليم") br.custody = Number(br.custody || 0) + amt;
+      if (kind === "عهدة استرداد") br.custody = Math.max(0, Number(br.custody || 0) - amt);
+      br.safeCash = Number(br.safeCash || 0) + delta;
+      st.safeLogs.unshift({ id: uid(), day: dayKey(), time: tmStr(Date.now()), branchId: br.id, kind, delta, notes, empName: SC.user.name });
+    }
+    logAudit("حركة خزنة", `${kind}: ${money(amt)} (${br.name})`); save(); render(); toast("تم تسجيل حركة الخزنة");
+  }
+  else if (fm.id === "custForm") {
+    const phone = norm(String(f.get("phone") || "").trim());
+    if (st.customers.some((c) => c.phone === phone)) return toast("العميل مسجل بنفس الرقم بالفعل");
+    st.customers.unshift({ id: uid(), name: String(f.get("name")).trim(), phone, notes: String(f.get("notes") || "").trim(), vip: Boolean(f.get("vip")), opsCount: 0, totalVolume: 0, lastOpDate: "", lastOpType: "" });
+    save(); render(); toast("تم حفظ العميل");
+  }
+  else if (fm.id === "staffForm") {
+    const un = norm(String(f.get("username") || "").trim()).toLowerCase(), pw = norm(String(f.get("password") || ""));
+    if (st.users.some((u) => u.username.toLowerCase() === un)) return toast("اسم الدخول مكرر");
+    const newEmp = normalizeUser({
+      id: uid(), name: String(f.get("name")).trim(), username: un, passHash: hashPass(pw), isDefaultPass: false,
+      role: String(f.get("role")), branchId: String(f.get("branchId")),
+      payType: String(f.get("payType") || "شهري"), salary: Number(f.get("salary") || 0),
+      overtimeRate: Number(f.get("overtimeRate") || 50), rating: Number(f.get("rating") || 5), active: true
+    });
+    st.users.push(newEmp);
+    logAudit("إضافة موظف", `${un} (${newEmp.role}) - قبض ${newEmp.payType}: ${money(newEmp.salary)}`);
+    save(); render(); toast("تمت إضافة الموظف");
+  }
+  else if (fm.id === "branchForm") {
+    const open = Number(f.get("safeOpening") || 0);
+    const br = { id: uid(), name: String(f.get("name")).trim(), phone: String(f.get("phone") || "").trim(), address: String(f.get("address") || "").trim(), safeOpening: open, safeCash: open, custody: 0, lastCountDate: "", lastCountActual: null, lastCountDiff: 0, countApprovedBy: "" };
+    st.branches.push(br); logAudit("إضافة فرع", br.name); save(); render(); toast("تم إنشاء الفرع");
+  }
+  else if (fm.id === "settingsForm") {
+    const s = st.settings;
+    s.company = String(f.get("company") || "السعد كاش").trim(); s.tagline = String(f.get("tagline") || "").trim();
+    s.phone = String(f.get("phone") || "").trim(); s.receiptFooter = String(f.get("receiptFooter") || "").trim();
+    s.receiptSize = String(f.get("receiptSize") || "80mm"); s.autoLockMin = Number(f.get("autoLockMin") || 0);
+    s.lowWalletAlert = Number(f.get("lowWalletAlert") || 0); s.limitWarnPct = Number(f.get("limitWarnPct") || 85);
+    s.largeOpAlert = Number(f.get("largeOpAlert") || 10000); s.autoPrint = Boolean(f.get("autoPrint")); s.soundOn = Boolean(f.get("soundOn"));
+    Object.keys(s.commissions).forEach((k) => { const v = f.get("comm_" + k); if (v !== null) s.commissions[k] = Number(v); });
+    $("brandTitle").textContent = s.company; logAudit("تعديل الإعدادات", "تم تحديث إعدادات النظام والعمولات"); save(); render(); toast("تم حفظ الإعدادات");
+  }
+  else if (fm.id === "customSrvForm") {
+    st.settings.customServices.push({ name: String(f.get("name")).trim(), commission: Number(f.get("commission") || 0), cashSign: Number(f.get("cashSign") || 1) });
+    logAudit("إضافة خدمة جديدة", String(f.get("name"))); save(); render(); toast("تمت إضافة الخدمة الجديدة");
+  }
+});
+
+$("view").addEventListener("input", (e) => {
+  if (e.target.id === "custSearchBox" || e.target.id === "globalSearchIn") { SC.searchQ = e.target.value; render(); }
+  else if (e.target.id === "opComm") { const p = $("opProfit"); if (p) p.value = e.target.value; }
+});
+
+$("view").addEventListener("change", (e) => {
+  if (e.target.id === "globalSearchType") { SC.searchType = e.target.value; render(); }
+  else if (e.target.id === "globalSearchDate") { SC.searchDate = e.target.value; render(); }
+  else if (e.target.id === "repPeriodSel") { SC.repPeriod = e.target.value; render(); }
+  else if (e.target.id === "repBrSel") { SC.repBranch = e.target.value; render(); }
+  else if (e.target.id === "repEmpSel") { SC.repEmp = e.target.value; render(); }
+  else if (e.target.id === "repFromIn") { SC.repFrom = e.target.value; render(); }
+  else if (e.target.id === "repToIn") { SC.repTo = e.target.value; render(); }
+  else if (e.target.id === "restoreFileIn" && e.target.files[0]) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        let raw = r.result;
+        if (raw.startsWith("SCENC1:")) { const pwd = prompt("أدخل كلمة سر فك التشفير:"); if (!pwd) return; raw = xorDecrypt(raw.slice(7), pwd); }
+        const d = JSON.parse(raw); if (!d.settings || !Array.isArray(d.branches)) throw 0;
+        if (Array.isArray(d.users)) d.users = d.users.map(normalizeUser);
+        if (confirm("استبدال بيانات النظام بهذه النسخة؟")) { st = d; logAudit("استرجاع نسخة احتياطية", "تم استرجاع قاعدة البيانات"); save(); render(); toast("تم الاسترجاع بنجاح"); }
+      } catch (ex) { toast("ملف غير صالح أو كلمة سر التشفير خطأ"); }
+    };
+    r.readAsText(e.target.files[0]);
+  }
+});
+
+$("view").addEventListener("click", (e) => {
+  if (e.target.id === "settingsThemeBtn") { applyTheme(document.body.classList.contains("dark") ? "light" : "dark"); return; }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+
+  if (act === "pick-optype") { SC.opType = b.dataset.type; render(); }
+  else if (act === "print-op") { const op = st.ops.find((o) => o.id === id); if (op) printThermalReceipt(op); }
+  else if (act === "reverse-op") reverseOperation(id);
+  else if (act === "wal-log") {
+    const w = st.wallets.find((x) => x.id === id); if (!w) return;
+    const ops = st.ops.filter((o) => o.walletId === id || o.targetWalletId === id).slice(0, 40);
+    modal(`<h3>📜 حركات محفظة: ${esc(w.name)}</h3>` + makeTable(["رقم","التاريخ","النوع","المبلغ","الحالة"], ops.map((o) => `<tr><td>${esc(o.code)}</td><td>${esc(o.day)}</td><td>${esc(o.type)}</td><td>${money(o.amount)}</td><td>${esc(o.status)}</td></tr>`).join("")) + `<div class="actions"><button type="button" data-mact="close">إغلاق</button></div>`);
+  }
+  else if (act === "wal-adjust") {
+    const w = st.wallets.find((x) => x.id === id); if (!w) return;
+    modal(`<h3>± تعديل رصيد: ${esc(w.name)}</h3><form id="mWalAdj" data-id="${esc(id)}"><div class="field"><label>الرصيد الحالي: ${money(w.balance)}</label><input name="amt" type="number" step="0.5" placeholder="مثال: 5000 أو -1000" required></div><div class="field"><label>السبب</label><input name="reason" required placeholder="تغذية رصيد / تسوية"></div><div class="actions"><button type="submit">تطبيق</button><button type="button" class="secondary" data-mact="close">إلغاء</button></div></form>`);
+  }
+  else if (act === "wal-edit") {
+    const w = st.wallets.find((x) => x.id === id); if (!w) return;
+    modal(`<h3>✏️ تعديل المحفظة</h3><form id="mWalEdt" data-id="${esc(id)}"><div class="field"><label>الاسم</label><input name="name" value="${esc(w.name)}" required></div><div class="field"><label>الرقم</label><input name="number" value="${esc(w.number)}"></div><div class="field"><label>الحد اليومي</label><input name="dailyLimit" type="number" value="${w.dailyLimit}" required></div><div class="field"><label>الحد الشهري</label><input name="monthlyLimit" type="number" value="${w.monthlyLimit}" required></div><div class="actions"><button type="submit">حفظ</button><button type="button" class="secondary" data-mact="close">إلغاء</button></div></form>`);
+  }
+  else if (act === "card-log") {
+    const c = st.cards.find((x) => x.id === id); if (!c) return;
+    const ops = st.ops.filter((o) => o.cardId === id).slice(0, 40);
+    modal(`<h3>📜 حركات بطاقة: ${esc(c.bank)} (****${esc(c.last4)})</h3>` + makeTable(["رقم","التاريخ","النوع","المبلغ","الحالة"], ops.map((o) => `<tr><td>${esc(o.code)}</td><td>${esc(o.day)}</td><td>${esc(o.type)}</td><td>${money(o.amount)}</td><td>${esc(o.status)}</td></tr>`).join("")) + `<div class="actions"><button type="button" data-mact="close">إغلاق</button></div>`);
+  }
+  else if (act === "card-adjust") {
+    const c = st.cards.find((x) => x.id === id); if (!c) return;
+    modal(`<h3>± تعديل رصيد البطاقة</h3><form id="mCardAdj" data-id="${esc(id)}"><div class="field"><label>مبلغ التعديل (موجب أو سالب)</label><input name="amt" type="number" step="0.5" required></div><div class="field"><label>السبب</label><input name="reason" required></div><div class="actions"><button type="submit">تطبيق</button><button type="button" class="secondary" data-mact="close">إلغاء</button></div></form>`);
+  }
+  else if (act === "open-count") {
+    const br = st.branches.find((x) => x.id === id); if (!br) return;
+    modal(`<h3>🧮 جرد خزنة: ${esc(br.name)}</h3><p>الرصيد الدفتري المتوقع: <b>${money(br.safeCash)}</b></p><form id="mCount" data-id="${esc(id)}"><div class="field"><label>المبلغ الفعلي الموجود في الدرج *</label><input name="actual" type="number" step="0.5" value="${br.safeCash}" required></div><div class="actions"><button type="submit">تسجيل الجرد</button><button type="button" class="secondary" data-mact="close">إلغاء</button></div></form>`);
+  }
+  else if (act === "approve-count") {
+    const br = st.branches.find((x) => x.id === id); if (!br) return;
+    br.countApprovedBy = SC.user.name;
+    if (confirm(`هل تريد ضبط رصيد الخزنة الدفتري ليطابق الجرد الفعلي (${money(br.lastCountActual)})؟`)) br.safeCash = br.lastCountActual;
+    logAudit("اعتماد جرد الخزنة", `${br.name} بفرق ${money(br.lastCountDiff)}`); save(); render(); toast("تم اعتماد الجرد");
+  }
+  else if (act === "tog-vip") { const c = st.customers.find((x) => x.id === id); if (c) { c.vip = !c.vip; save(); render(); } }
+  else if (act === "edit-cust") {
+    const c = st.customers.find((x) => x.id === id); if (!c) return;
+    modal(`<h3>✏️ تعديل بيانات العميل</h3><form id="mCustEdt" data-id="${esc(id)}"><div class="field"><label>الاسم</label><input name="name" value="${esc(c.name)}" required></div><div class="field"><label>ملاحظات</label><textarea name="notes">${esc(c.notes || "")}</textarea></div><div class="actions"><button type="submit">حفظ</button><button type="button" class="secondary" data-mact="close">إلغاء</button></div></form>`);
+  }
+  // إجراءات الموظفين: حضور / غياب / سلفة / حافز / وقت إضافي / سجل / صرف راتب / تعديل
+  else if (act === "emp-attend" || act === "emp-absent") {
+    const u = st.users.find((x) => x.id === id), td = dayKey(); if (!u) return;
+    const dk = act === "emp-attend" ? "attendanceDates" : "absenceDates", ck = act === "emp-attend" ? "attendance" : "absence";
+    u[dk] = u[dk] || [];
+    if (u[dk].includes(td) && !confirm("تم تسجيله اليوم بالفعل. إضافة مرة أخرى؟")) return;
+    if (!u[dk].includes(td)) u[dk].push(td);
+    u[ck] = Number(u[ck] || 0) + 1;
+    u.logs = u.logs || []; u.logs.unshift({ d: td, t: act === "emp-attend" ? "تسجيل حضور" : "تسجيل غياب", a: 0 });
+    save(); render(); toast(act === "emp-attend" ? "✅ تم تسجيل الحضور" : "تم تسجيل الغياب");
+  }
+  else if (act === "emp-adv") {
+    const u = st.users.find((x) => x.id === id); if (!u) return;
+    modal(`<h3>💸 تسجيل سلفة / خصم: ${esc(u.name)}</h3><form id="mEmpAdv" data-id="${esc(id)}">
+      <div class="field"><label>النوع</label><select name="kind"><option value="سلفة نقدية">سلفة نقدية</option><option value="خصم إداري">خصم إداري</option><option value="مسحوبات شخصية">مسحوبات شخصية</option></select></div>
+      <div class="field"><label>المبلغ (ج.م) *</label><input name="amt" type="number" min="1" step="0.5" required></div>
+      <div class="field"><label>البيان / السبب</label><input name="notes" placeholder="مثال: سلفة منتصف الشهر"></div>
+      <label style="font-size:12px;display:flex;align-items:center;gap:6px;margin-top:8px"><input type="checkbox" name="fromSafe" checked> خصم مبلغ السلفة تلقائياً من خزنة الفرع (${esc(branchName(u.branchId))})</label>
+      <div class="actions"><button type="submit">حفظ وخصم من المرتب</button><button type="button" class="secondary" data-mact="close">إلغاء</button></div></form>`);
+  }
+  else if (act === "emp-bon") {
+    const u = st.users.find((x) => x.id === id); if (!u) return;
+    modal(`<h3>🎁 إضافة حافز / مكافأة: ${esc(u.name)}</h3><form id="mEmpBon" data-id="${esc(id)}">
+      <div class="field"><label>قيمة الحافز (ج.م) *</label><input name="amt" type="number" min="1" step="0.5" required></div>
+      <div class="field"><label>سبب الحافز</label><input name="notes" placeholder="مثال: مكافأة التزام / تحقيق تارجت"></div>
+      <div class="actions"><button type="submit">إضافة للمرتب</button><button type="button" class="secondary" data-mact="close">إلغاء</button></div></form>`);
+  }
+  else if (act === "emp-ot") {
+    const u = st.users.find((x) => x.id === id); if (!u) return;
+    const rate = Number(u.overtimeRate || 50);
+    modal(`<h3>⏱️ تسجيل وقت إضافي: ${esc(u.name)}</h3><form id="mEmpOT" data-id="${esc(id)}">
+      <div class="field"><label>عدد الساعات الإضافية *</label><input id="otHoursIn" name="hours" type="number" min="0.5" step="0.5" value="1" required></div>
+      <div class="field"><label>سعر الساعة (ج.م)</label><input id="otRateIn" name="rate" type="number" min="0" step="0.5" value="${rate}" required></div>
+      <div class="field"><label>إجمالي قيمة الإضافي (ج.م)</label><input id="otTotalIn" name="total" type="number" min="0" step="0.5" value="${rate}" required></div>
+      <div class="field"><label>ملاحظة</label><input name="notes" placeholder="مثال: سهر لتقفيل اليوم"></div>
+      <div class="actions"><button type="submit">إضافة للمرتب</button><button type="button" class="secondary" data-mact="close">إلغاء</button></div></form>`);
+  }
+  else if (act === "emp-log") {
+    const u = st.users.find((x) => x.id === id); if (!u) return;
+    const p = calcEmpPayroll(u);
+    const lgs =
+Citations
